@@ -31,8 +31,8 @@ class ProductOverviewController:
   def initialize(): Unit =
     productTable.items = MainApp.productData
     nameColumn.setCellValueFactory(p => p.getValue.nameProp)
-    priceColumn.setCellValueFactory(p => p.getValue.priceProp.delegate)  // delegate -> java.lang.Double
-    stockColumn.setCellValueFactory(p => p.getValue.stockProp.delegate)  // delegate -> java.lang.Integer
+    priceColumn.setCellValueFactory(p => p.getValue.priceProp.asObject())
+    stockColumn.setCellValueFactory(p => p.getValue.stockProp.asObject())
 
     showDetails(None)
     productTable.getSelectionModel.selectedItemProperty.addListener((_,_,p) => showDetails(Option(p)))

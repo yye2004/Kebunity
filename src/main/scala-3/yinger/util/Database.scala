@@ -4,7 +4,7 @@ import scala.collection.mutable
 import yinger.model._
 
 
-object DataStore {
+object Database {
   val users:    mutable.Buffer[User]    = mutable.Buffer.empty
   val products: mutable.Buffer[Product] = mutable.Buffer.empty
   val orders:   mutable.Buffer[(Customer, List[CartItem], Double)] = mutable.Buffer.empty

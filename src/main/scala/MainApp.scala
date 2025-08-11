@@ -9,7 +9,7 @@ import javafx.scene as jfx
 import scalafx.collections.ObservableBuffer
 import scalafx.scene.image.Image
 import yinger.model.{Product, Farmer}
-import yinger.util.{DataStore, Validation}
+import yinger.util.{Database, Validation}
 import yinger.view.ProductEditDialogController
 
 object MainApp extends JFXApp3:
@@ -22,19 +22,19 @@ object MainApp extends JFXApp3:
 
   override def start(): Unit =
     // Seed minimal data (1 farmer + some products)
-    if (DataStore.users.isEmpty) {
+    if (Database.users.isEmpty) {
       val demoFarmer = new Farmer("farmer1", "hash123", "Green Valley Farm")
-      DataStore.addUser(demoFarmer)
-      DataStore.products ++= Seq(
+      Database.addUser(demoFarmer)
+      Database.products ++= Seq(
         Product("P-1001", "Organic Carrot", "Sweet & crunchy", 4.50, 30, demoFarmer),
         Product("P-1002", "Brown Rice", "Unpolished long-grain", 8.90, 45, demoFarmer)
       )
     }
 
     productData.clear()
-    productData ++= DataStore.products
+    productData ++= Database.products
 
-    val rootResource = getClass.getResource("view/RootLayout.fxml")
+    val rootResource = getClass.getResource("yinger.view/RootLayout.fxml")
     val loader = new FXMLLoader(rootResource)
     loader.load()
     rootPane = Option(loader.getRoot[jfx.layout.BorderPane])
@@ -58,20 +58,22 @@ object MainApp extends JFXApp3:
 
   /** Open the Product Edit dialog in a modal stage and return okClicked */
   def showProductEditDialog(product: Product): Boolean =
-    val res = getClass.getResource("view/ProductEditDialog.fxml")
-    val l   = new FXMLLoader(res)
-    l.load()
-    val root = Option(l.getRoot[jfx.Parent])
-    val ctrl = l.getController[ProductEditDialogController]
+    val res    = getClass.getResource("view/ProductEditDialog.fxml")
+    val loader = new FXMLLoader(res)
+    loader.load()
+    val dlgRoot = Option(loader.getRoot[jfx.Parent])
+    val ctrl    = loader.getController[ProductEditDialogController]
 
     val dlg = new scalafx.stage.Stage():
       initOwner(stage)
       initModality(scalafx.stage.Modality.ApplicationModal)
+      title = "Edit Product"
       scene = new sfx.Scene():
-        root = root.get
+        root = dlgRoot.get   // set the Scene's root Node
 
     ctrl.dialogStage = dlg
     ctrl.product = product
     dlg.showAndWait()
     ctrl.okClicked
   end showProductEditDialog
+

@@ -14,7 +14,7 @@ case class Product(
   val idProp          = StringProperty(id)
   val nameProp        = StringProperty(name)
   val descProp        = StringProperty(description)
-  val priceProp       = ObjectProperty[Double](price)
-  val stockProp       = ObjectProperty[Int](stock)
+  val priceProp       = DoubleProperty(price)
+  val stockProp       = IntegerProperty(stock)
   val farmerNameProp  = StringProperty(farmer.farmName)
 }
