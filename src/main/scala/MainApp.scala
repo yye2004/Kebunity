@@ -8,7 +8,7 @@ import scalafx.scene as sfx
 import javafx.scene as jfx
 import scalafx.collections.ObservableBuffer
 import scalafx.scene.image.Image
-import yinger.model.{Product, Farmer}
+import yinger.model.{Farmer, Product}
 import yinger.util.{Database, Validation}
 import yinger.view.ProductEditDialogController
 import yinger.view.ProductOverviewController
@@ -28,8 +28,9 @@ object MainApp extends JFXApp3:
       val demoFarmer = new Farmer("farmer1", "hash123", "Cameron Highland Farm")
       Database.addUser(demoFarmer)
       Database.products ++= Seq(
-        Product("P-1001", "Organic Carrot", "Sweet & crunchy", 4.50, 30, demoFarmer),
-        Product("P-1002", "Brown Rice", "Unpolished long-grain", 8.90, 45, demoFarmer)
+        Product("P1001", "Organic Carrot", "Sweet & crunchy", 4.50, 30, demoFarmer),
+        Product("P1002", "Brown Rice", "Unpolished long-grain", 8.90, 45, demoFarmer),
+        Product("P1003", "Organic Eco Brown Rice", "Unpolished brown long-grain", 10.90, 100, demoFarmer)
       )
     }
 
