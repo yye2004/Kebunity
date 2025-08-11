@@ -46,9 +46,17 @@ object MainApp extends JFXApp3:
       scene = new sfx.Scene():
         root = rootPane.get
     // (optional icon) icons += new Image(getClass.getResource("/images/book.png").toExternalForm)
+    showWelcome()
 
-    showProductOverview()
   end start
+
+  def showWelcome(): Unit =
+    val welcomeRes = getClass.getResource("/yinger.view/Welcome.fxml")
+    val loader = new FXMLLoader(welcomeRes)
+    loader.load()
+    val pane = Option(loader.getRoot[jfx.layout.AnchorPane])
+    rootPane.get.center = pane.get
+  end showWelcome
 
   def showProductOverview(): Unit =
     val po = getClass.getResource("/yinger.view/ProductOverview.fxml")
