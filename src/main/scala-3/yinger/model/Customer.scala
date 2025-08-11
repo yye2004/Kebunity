@@ -1,5 +1,4 @@
 package yinger.model
 
-class Customer {
-
-}
+final class Customer(u: String, p: String)
+  extends User(u, p, Role.Customer)

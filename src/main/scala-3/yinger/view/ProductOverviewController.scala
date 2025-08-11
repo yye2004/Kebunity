@@ -79,11 +79,11 @@ class ProductOverviewController:
   // Farmer: New product
   @FXML def handleNew(action: ActionEvent): Unit =
     // In a real app we'd check current user role; keep demo simple with first farmer
-    val farmer = DataStore.users.collectFirst { case f: Farmer => f }.getOrElse(new Farmer("f","h","Farm"))
+    val farmer = Database.users.collectFirst { case f: Farmer => f }.getOrElse(new Farmer("f","h","Farm"))
     val tmp = Product("NEW-ID", "New Product", "", 1.0, 0, farmer)
     val ok = MainApp.showProductEditDialog(tmp)
     if ok then
-      DataStore.addProduct(tmp)
+      Database.addProduct(tmp)
       MainApp.productData += tmp
 
   // Farmer: Edit selected product
@@ -94,7 +94,7 @@ class ProductOverviewController:
       val ok = MainApp.showProductEditDialog(copy)
       if ok then
         // update store and table
-        DataStore.updateProduct(copy)
+        Database.updateProduct(copy)
         val idx = MainApp.productData.indexWhere(_.id == copy.id)
         if idx >= 0 then MainApp.productData.update(idx, copy)
     else
@@ -109,7 +109,7 @@ class ProductOverviewController:
     val idx = productTable.getSelectionModel.getSelectedIndex
     val p   = productTable.getSelectionModel.getSelectedItem
     if idx >= 0 && p != null then
-      DataStore.removeProduct(p.id)
+      Database.removeProduct(p.id)
       MainApp.productData.remove(idx)
     else
       new Alert(AlertType.Warning){

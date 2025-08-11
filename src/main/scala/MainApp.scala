@@ -1,10 +1,77 @@
+package yinger
+
+import javafx.fxml.FXMLLoader
 import scalafx.application.JFXApp3
 import scalafx.application.JFXApp3.PrimaryStage
+import scalafx.Includes.*
+import scalafx.scene as sfx
+import javafx.scene as jfx
+import scalafx.collections.ObservableBuffer
+import scalafx.scene.image.Image
+import yinger.model.{Product, Farmer}
+import yinger.util.{DataStore, Validation}
+import yinger.view.ProductEditDialogController
 
-object MyApp extends JFXApp3:
+object MainApp extends JFXApp3:
+
+  // Root BorderPane loaded from FXML (use Option like your example)
+  var rootPane: Option[jfx.layout.BorderPane] = None
+
+  // Observable list for table binding
+  val productData = new ObservableBuffer[Product]()
 
   override def start(): Unit =
-    stage = new PrimaryStage()
+    // Seed minimal data (1 farmer + some products)
+    if (DataStore.users.isEmpty) {
+      val demoFarmer = new Farmer("farmer1", "hash123", "Green Valley Farm")
+      DataStore.addUser(demoFarmer)
+      DataStore.products ++= Seq(
+        Product("P-1001", "Organic Carrot", "Sweet & crunchy", 4.50, 30, demoFarmer),
+        Product("P-1002", "Brown Rice", "Unpolished long-grain", 8.90, 45, demoFarmer)
+      )
+    }
 
+    productData.clear()
+    productData ++= DataStore.products
 
-end MyApp
+    val rootResource = getClass.getResource("view/RootLayout.fxml")
+    val loader = new FXMLLoader(rootResource)
+    loader.load()
+    rootPane = Option(loader.getRoot[jfx.layout.BorderPane])
+
+    stage = new PrimaryStage():
+      title = "AgriLink (SDG2)"
+      scene = new sfx.Scene():
+        root = rootPane.get
+    // (optional icon) icons += new Image(getClass.getResource("/images/book.png").toExternalForm)
+
+    showProductOverview()
+  end start
+
+  def showProductOverview(): Unit =
+    val po = getClass.getResource("view/ProductOverview.fxml")
+    val l  = new FXMLLoader(po)
+    l.load()
+    val pane = Option(l.getRoot[jfx.layout.AnchorPane])
+    rootPane.get.center = pane.get
+  end showProductOverview
+
+  /** Open the Product Edit dialog in a modal stage and return okClicked */
+  def showProductEditDialog(product: Product): Boolean =
+    val res = getClass.getResource("view/ProductEditDialog.fxml")
+    val l   = new FXMLLoader(res)
+    l.load()
+    val root = Option(l.getRoot[jfx.Parent])
+    val ctrl = l.getController[ProductEditDialogController]
+
+    val dlg = new scalafx.stage.Stage():
+      initOwner(stage)
+      initModality(scalafx.stage.Modality.ApplicationModal)
+      scene = new sfx.Scene():
+        root = root.get
+
+    ctrl.dialogStage = dlg
+    ctrl.product = product
+    dlg.showAndWait()
+    ctrl.okClicked
+  end showProductEditDialog

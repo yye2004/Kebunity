@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="yinger.view.ProductEditDialogController"
+            prefWidth="520" prefHeight="320">
+
+    <center>
+        <GridPane hgap="10" vgap="10">
+            <columnConstraints>
+                <ColumnConstraints minWidth="120"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+
+            <children>
+                <Label text="Product ID:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="idField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                <Label text="Name:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="nameField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                <Label text="Description:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <TextField fx:id="descField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                <Label text="Price:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <TextField fx:id="priceField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                <Label text="Stock:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                <TextField fx:id="stockField" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                <Label text="Farm:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                <Label fx:id="farmLabel" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+            </children>
+
+            <padding>
+                <Insets top="15" right="15" bottom="5" left="15"/>
+            </padding>
+        </GridPane>
+    </center>
+
+    <bottom>
+        <HBox spacing="10" alignment="CENTER_RIGHT">
+            <children>
+                <Button text="OK"     onAction="#handleOk"     defaultButton="true"/>
+                <Button text="Cancel" onAction="#handleCancel" cancelButton="true"/>
+            </children>
+            <padding>
+                <Insets top="5" right="10" bottom="10" left="10"/>
+            </padding>
+        </HBox>
+    </bottom>
+
+    <padding>
+        <Insets top="10" right="10" bottom="10" left="10"/>
+    </padding>
+</BorderPane>
