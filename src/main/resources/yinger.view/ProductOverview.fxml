@@ -81,11 +81,12 @@
             <bottom>
                 <HBox spacing="10" alignment="CENTER_RIGHT">
                     <children>
-                        <Button text="New"    onAction="#handleNew"/>
-                        <Button text="Edit"   onAction="#handleEdit"/>
-                        <Button text="Delete" onAction="#handleDelete"/>
+                        <Button fx:id="newButton"    text="New"    onAction="#handleNew"/>
+                        <Button fx:id="editButton"   text="Edit"   onAction="#handleEdit"/>
+                        <Button fx:id="deleteButton" text="Delete" onAction="#handleDelete"/>
                         <Separator orientation="VERTICAL"/>
-                        <Button text="Add to Cart" onAction="#handleAddToCart"/>
+                        <Button fx:id="addToCartButton" text="Add to Cart" onAction="#handleAddToCart"/>
+
                     </children>
                     <padding>
                         <Insets top="10" right="10" bottom="10" left="10"/>

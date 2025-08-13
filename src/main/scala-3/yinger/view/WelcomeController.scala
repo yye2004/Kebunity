@@ -2,10 +2,16 @@ package yinger.view
 
 import javafx.fxml.FXML
 import yinger.MainApp
+import yinger.model.Role
 
 class WelcomeController:
 
   @FXML
-  def handleStart(): Unit =
-    // Switch to the product overview
+  def handleCustomer(): Unit =
+    MainApp.currentRole = Some(Role.Customer)
+    MainApp.showProductOverview()
+
+  @FXML
+  def handleFarmer(): Unit =
+    MainApp.currentRole = Some(Role.Farmer)
     MainApp.showProductOverview()

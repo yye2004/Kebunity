@@ -10,16 +10,26 @@
             prefWidth="600" prefHeight="400">
 
     <children>
-        <VBox spacing="20" alignment="CENTER" AnchorPane.topAnchor="0"
-              AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
+        <VBox spacing="20" alignment="CENTER"
+              AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0"
+              AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
             <padding>
                 <Insets top="30" right="30" bottom="30" left="30"/>
             </padding>
             <children>
-                <Label text="Welcome to Kebunity" style="-fx-font-size: 28px; -fx-font-weight: bold;"/>
+                <Label text="Welcome to Kebunity"
+                       style="-fx-font-size: 28px; -fx-font-weight: bold;"/>
                 <Label text="Connecting farmers and customers for organic, local produce."
                        wrapText="true" style="-fx-font-size: 16px;"/>
-                <Button text="Enter Shop" onAction="#handleStart" prefWidth="200" style="-fx-font-size: 16px;"/>
+                <Label text="Please select your role:" style="-fx-font-size: 16px;"/>
+                <HBox spacing="20" alignment="CENTER">
+                    <children>
+                        <Button text="Customer" prefWidth="150" style="-fx-font-size: 16px;"
+                                onAction="#handleCustomer"/>
+                        <Button text="Farmer" prefWidth="150" style="-fx-font-size: 16px;"
+                                onAction="#handleFarmer"/>
+                    </children>
+                </HBox>
             </children>
         </VBox>
     </children>

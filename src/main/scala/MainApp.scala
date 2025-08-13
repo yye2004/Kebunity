@@ -8,7 +8,7 @@ import scalafx.scene as sfx
 import javafx.scene as jfx
 import scalafx.collections.ObservableBuffer
 import scalafx.scene.image.Image
-import yinger.model.{Farmer, Product}
+import yinger.model.{Farmer, Product, Role}
 import yinger.util.{Database, Validation}
 import yinger.view.ProductEditDialogController
 import yinger.view.ProductOverviewController
@@ -21,6 +21,10 @@ object MainApp extends JFXApp3:
 
   // Observable list for table binding
   val productData = new ObservableBuffer[Product]()
+
+  // Store which role was chosen at Welcome screen
+  var currentRole: Option[Role] = None
+
 
   override def start(): Unit =
     // Seed minimal data (1 farmer + some products)
@@ -48,7 +52,6 @@ object MainApp extends JFXApp3:
         root = rootPane.get
     // (optional icon) icons += new Image(getClass.getResource("/images/book.png").toExternalForm)
     showWelcome()
-
   end start
 
   def showWelcome(): Unit =

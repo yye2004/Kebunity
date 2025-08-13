@@ -7,6 +7,7 @@ import scalafx.Includes.*
 import scalafx.scene.control.Alert
 import scalafx.stage.Stage
 import yinger.model.Product
+import yinger.model.Role
 import yinger.util.Validation
 
 @FXML
