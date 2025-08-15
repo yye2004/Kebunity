@@ -8,7 +8,7 @@ import scalafx.scene as sfx
 import javafx.scene as jfx
 import scalafx.collections.ObservableBuffer
 import scalafx.scene.image.Image
-import yinger.model.{Farmer, Product, Role}
+import yinger.model.{Farmer, Product, Role, Cart}
 import yinger.util.{Database, Validation}
 import yinger.view.ProductEditDialogController
 import yinger.view.ProductOverviewController
@@ -25,6 +25,8 @@ object MainApp extends JFXApp3:
   // Store which role was chosen at Welcome screen
   var currentRole: Option[Role] = None
 
+  // MainApp.scala (top-level vals/vars)
+  val cart = new Cart
 
   override def start(): Unit =
     // Seed minimal data (1 farmer + some products)
@@ -91,3 +93,10 @@ object MainApp extends JFXApp3:
     ctrl.okClicked
   end showProductEditDialog
 
+  def showCart(): Unit =
+    val res = Option(getClass.getResource("/yinger.view/Cart.fxml"))
+      .getOrElse(throw new IllegalStateException("Missing resource: /yinger/view/Cart.fxml"))
+    val loader = new FXMLLoader(res)
+    loader.load()
+    val pane = Option(loader.getRoot[jfx.layout.AnchorPane]).get
+    rootPane.get.center = pane

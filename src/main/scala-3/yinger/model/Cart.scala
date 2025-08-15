@@ -21,4 +21,9 @@ class Cart {
   def total: Double = items.map(i => i.product.price * i.quantity).sum
 
   def all: List[CartItem] = items
+  //update cart items to point at the latest Product instances
+  def syncWith(latestProducts: Iterable[Product]): Unit =
+    items = items.flatMap { ci =>
+      latestProducts.find(_.id == ci.product.id).map(updated => ci.copy(product = updated))
+    }
 }
