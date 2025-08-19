@@ -50,6 +50,7 @@ object MainApp extends JFXApp3:
 
     stage = new PrimaryStage():
       title = "Kebunity (SDG2)"
+      icons += new Image(getClass.getResource("/assets/logo.png").toExternalForm)
       scene = new sfx.Scene():
         root = rootPane.get
     // (optional icon) icons += new Image(getClass.getResource("/images/book.png").toExternalForm)
