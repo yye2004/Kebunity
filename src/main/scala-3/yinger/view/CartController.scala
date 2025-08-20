@@ -19,6 +19,26 @@ class CartController:
   @FXML private var priceColumn:TableColumn[CartItem, java.lang.Double]  = _
   @FXML private var totalLabel: Label                                    = _
 
+  private def bindQtyEditor(): Unit = {
+    qtyColumn.setCellFactory(_ => new javafx.scene.control.TableCell[CartItem, java.lang.Integer] {
+      private val spinner = new javafx.scene.control.Spinner[Int](1, 999, 1)
+
+      override def updateItem(value: java.lang.Integer, empty: Boolean): Unit = {
+        super.updateItem(value, empty)
+        if (empty || getTableRow == null || getTableRow.getItem == null) {
+          setGraphic(null); return
+        }
+        val item = getTableRow.getItem.asInstanceOf[CartItem]
+        spinner.getValueFactory.setValue(item.quantity)
+        spinner.valueProperty.addListener((_, _, v: Int) => {
+          MainApp.cart.update(item.product.id, v)
+          refreshView()
+        })
+        setGraphic(spinner)
+      }
+    })
+  }
+  
   def initialize(): Unit =
     nameColumn.setCellValueFactory (ci => StringProperty(ci.getValue.product.name).delegate)
     qtyColumn.setCellValueFactory  (ci => IntegerProperty(ci.getValue.quantity).asObject())

@@ -15,3 +15,11 @@ class WelcomeController:
   def handleFarmer(): Unit =
     MainApp.currentRole = Some(Role.Farmer)
     MainApp.showProductOverview()
+
+  @FXML
+  def handleLogin(): Unit =
+    MainApp.showLogin()
+
+  @FXML
+  def handleSignup(): Unit =
+    MainApp.showSignup()

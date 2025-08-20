@@ -31,6 +31,31 @@ class FarmerDashboardController:
     priceCol.setCellValueFactory(c => c.getValue.priceProp.asObject())
     stockCol.setCellValueFactory(c => c.getValue.stockProp.asObject())
 
-  @FXML def handleNew(): Unit    = MainApp.showProductOverview() // reuse overview dialogs
-  @FXML def handleEdit(): Unit   = MainApp.showProductOverview()
-  @FXML def handleDelete(): Unit = MainApp.showProductOverview()
+  @FXML def handleEdit(): Unit = {
+    val selected = myProductsTable.getSelectionModel.getSelectedItem
+    if selected == null then return
+    MainApp.showProductEditDialog(selected).foreach { edited =>
+      ProductDAO.upsert(edited)
+      val idx = myProductsTable.getItems.indexOf(selected)
+      if idx >= 0 then myProductsTable.getItems.set(idx, edited)
+    }
+  }
+
+  @FXML def handleNew(): Unit = {
+    val me: Option[Farmer] = UserDAO.all().collectFirst { case f: Farmer => f }
+    val farmer = me.getOrElse {
+      val f = new Farmer("farmer1", "hash123", ""); UserDAO.insert(f); f
+    }
+    val draft = Product("NEW-ID", "New Product", "", 1.0, 0, farmer)
+    MainApp.showProductEditDialog(draft).foreach { edited =>
+      ProductDAO.upsert(edited)
+      myProductsTable.getItems.add(edited)
+    }
+  }
+
+  @FXML def handleDelete(): Unit = {
+    val selected = myProductsTable.getSelectionModel.getSelectedItem
+    if selected == null then return
+    ProductDAO.delete(selected.id)
+    myProductsTable.getItems.remove(selected)
+  }

@@ -33,6 +33,10 @@ class ProductOverviewController:
   @FXML private var viewCartButton:  Button = _
 
   def initialize(): Unit =
+    if (yinger.MainApp.currentRole.isEmpty) {
+      yinger.MainApp.showLogin();
+      return
+    }
     productTable.items = MainApp.productData
 
     nameColumn.setCellValueFactory (cell => cell.getValue.nameProp)
@@ -112,36 +116,38 @@ class ProductOverviewController:
         contentText = s"${p.name} (qty 1)"
       }.showAndWait()
 
-  // Farmer: create a new product
+  // New product
   @FXML def handleNew(a: ActionEvent): Unit =
     val farmer = UserDAO.all().collectFirst { case f: Farmer => f }
       .getOrElse {
-        val f = new Farmer("farmer1", "hash123", "Cameron Highland Farm"); UserDAO.insert(f); f
+        val f = new Farmer("farmer1", "hash123", "Cameron Highland Farm");
+        UserDAO.insert(f);
+        f
       }
 
-    val tmp = Product("NEW-ID", "New Product", "", 1.0, 0, farmer)
-    val ok  = MainApp.showProductEditDialog(tmp)
-    if ok then
-      ProductDAO.upsert(tmp)
-      MainApp.productData += tmp
+    val draft = Product("NEW-ID", "New Product", "", 1.0, 0, farmer)
+    MainApp.showProductEditDialog(draft).foreach { edited =>
+      ProductDAO.upsert(edited)
+      MainApp.productData += edited
+    }
 
-  // Farmer: edit selected product and sync cart
+  // Edit product
   @FXML def handleEdit(a: ActionEvent): Unit =
-    val p = productTable.getSelectionModel.getSelectedItem
-    if p == null then
-      new Alert(AlertType.Warning){
+    val selected = productTable.getSelectionModel.getSelectedItem
+    if selected == null then
+      new Alert(AlertType.Warning) {
         title = "No Selection"
         headerText = "No product selected."
         contentText = "Please select a product to edit."
       }.showAndWait()
     else
-      val edited = p.copy()
-      val ok = MainApp.showProductEditDialog(edited)
-      if ok then
+      MainApp.showProductEditDialog(selected).foreach { edited =>
         ProductDAO.upsert(edited)
         val idx = MainApp.productData.indexWhere(_.id == edited.id)
         if idx >= 0 then MainApp.productData.update(idx, edited)
         MainApp.cart.syncWith(ProductDAO.all())
+      }
+
 
   // Farmer: delete selected product and remove from cart
   @FXML def handleDelete(a: ActionEvent): Unit =
