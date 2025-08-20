@@ -3,26 +3,25 @@ package yinger.view
 import javafx.fxml.FXML
 import javafx.event.ActionEvent
 import javafx.scene.control.{TextField, Label}
-import scalafx.Includes.*
+import scalafx.Includes._
 import scalafx.scene.control.Alert
 import scalafx.stage.Stage
 import yinger.model.Product
-import yinger.model.Role
 import yinger.util.Validation
 
 @FXML
 class ProductEditDialogController:
 
-  @FXML private var idField: TextField = null
-  @FXML private var nameField: TextField = null
-  @FXML private var descField: TextField = null
+  @FXML private var idField: TextField    = null
+  @FXML private var nameField: TextField  = null
+  @FXML private var descField: TextField  = null
   @FXML private var priceField: TextField = null
   @FXML private var stockField: TextField = null
-  @FXML private var farmLabel: Label = null
+  @FXML private var farmLabel: Label      = null
 
-  var dialogStage: Stage = null
-  private var _product: Product = null
-  var okClicked: Boolean = false
+  var dialogStage: Stage      = null
+  private var _product:Product= null
+  var okClicked: Boolean      = false
 
   def product: Product = _product
   def product_=(p: Product): Unit =
