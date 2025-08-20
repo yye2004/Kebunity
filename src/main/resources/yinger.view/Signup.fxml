@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<AnchorPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="yinger.view.SignupController" prefWidth="380" prefHeight="260">
+    <children>
+        <VBox spacing="10" alignment="CENTER" AnchorPane.topAnchor="10" AnchorPane.bottomAnchor="10"
+              AnchorPane.leftAnchor="10" AnchorPane.rightAnchor="10">
+            <children>
+                <Label text="Sign Up" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                <TextField fx:id="usernameField" promptText="Username"/>
+                <PasswordField fx:id="passwordField" promptText="Password"/>
+                <ChoiceBox fx:id="roleChoice"/>
+                <TextField fx:id="farmNameField" promptText="Farm Name (Farmer only)"/>
+                <Label fx:id="messageLabel" style="-fx-text-fill: red;"/>
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <children>
+                        <Button text="Back" onAction="#handleBackToLogin"/>
+                        <Button text="Create Account" onAction="#handleSignup" defaultButton="true"/>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </children>
+</AnchorPane>
