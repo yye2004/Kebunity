@@ -3,13 +3,13 @@ package yinger.view
 import javafx.fxml.FXML
 import javafx.event.ActionEvent
 import javafx.scene.control.{Label, TableColumn, TableView, Button}
-import scalafx.Includes.*
+import scalafx.Includes._
 import scalafx.scene.control.Alert
 import scalafx.scene.control.Alert.AlertType
 
 import yinger.MainApp
-import yinger.model.{Product, Cart, Farmer, Role}
-import yinger.util.Database
+import yinger.model.{Product, Farmer, Role}
+import yinger.util.{ProductDAO, UserDAO}
 
 @FXML
 class ProductOverviewController:
@@ -26,7 +26,6 @@ class ProductOverviewController:
   @FXML private var stockLabel:  Label = _
   @FXML private var farmerLabel: Label = _
 
-  // role-controlled buttons
   @FXML private var newButton:       Button = _
   @FXML private var editButton:      Button = _
   @FXML private var deleteButton:    Button = _
@@ -36,12 +35,10 @@ class ProductOverviewController:
   def initialize(): Unit =
     productTable.items = MainApp.productData
 
-    // Bind table columns to Product properties
     nameColumn.setCellValueFactory (cell => cell.getValue.nameProp)
     priceColumn.setCellValueFactory(cell => cell.getValue.priceProp.asObject())
     stockColumn.setCellValueFactory(cell => cell.getValue.stockProp.asObject())
 
-    // Clear details initially, then update when selection changes
     showDetails(None)
     productTable.getSelectionModel.selectedItemProperty.addListener((_, _, selected) =>
       showDetails(Option(selected))
@@ -51,50 +48,48 @@ class ProductOverviewController:
   end initialize
 
   private def applyRoleUI(): Unit =
-    // Collapse layout space when buttons are hidden
     List(newButton, editButton, deleteButton, addToCartButton).foreach { b =>
       if b != null then b.managedProperty().bind(b.visibleProperty())
     }
 
     MainApp.currentRole match
       case Some(Role.Customer) =>
-        if newButton != null       then newButton.setVisible(false)
-        if editButton != null      then editButton.setVisible(false)
-        if deleteButton != null    then deleteButton.setVisible(false)
-        if addToCartButton != null then addToCartButton.setVisible(true)
-        if viewCartButton  != null then viewCartButton.setVisible(true)
+        Option(newButton).foreach(_.setVisible(false))
+        Option(editButton).foreach(_.setVisible(false))
+        Option(deleteButton).foreach(_.setVisible(false))
+        Option(addToCartButton).foreach(_.setVisible(true))
+        Option(viewCartButton).foreach(_.setVisible(true))
 
       case Some(Role.Farmer) =>
-        if newButton != null       then newButton.setVisible(true)
-        if editButton != null      then editButton.setVisible(true)
-        if deleteButton != null    then deleteButton.setVisible(true)
-        if addToCartButton != null then addToCartButton.setVisible(false)
-        if viewCartButton  != null then viewCartButton.setVisible(false)
+        Option(newButton).foreach(_.setVisible(true))
+        Option(editButton).foreach(_.setVisible(true))
+        Option(deleteButton).foreach(_.setVisible(true))
+        Option(addToCartButton).foreach(_.setVisible(false))
+        Option(viewCartButton).foreach(_.setVisible(false))
 
-      case None => // default to customer
-        if newButton != null       then newButton.setVisible(false)
-        if editButton != null      then editButton.setVisible(false)
-        if deleteButton != null    then deleteButton.setVisible(false)
-        if addToCartButton != null then addToCartButton.setVisible(true)
-        if viewCartButton  != null then viewCartButton.setVisible(true)
+      case None =>
+        Option(newButton).foreach(_.setVisible(false))
+        Option(editButton).foreach(_.setVisible(false))
+        Option(deleteButton).foreach(_.setVisible(false))
+        Option(addToCartButton).foreach(_.setVisible(true))
+        Option(viewCartButton).foreach(_.setVisible(true))
   end applyRoleUI
 
   private def showDetails(p: Option[Product]): Unit =
     p match
       case Some(prod) =>
-        idLabel.text      <== prod.idProp
-        nameLabel.text    <== prod.nameProp
-        descLabel.text    <== prod.descProp
-        priceLabel.text   <== prod.priceProp.asString()
-        stockLabel.text   <== prod.stockProp.asString()
-        farmerLabel.text  <== prod.farmerNameProp
+        idLabel.text     <== prod.idProp
+        nameLabel.text   <== prod.nameProp
+        descLabel.text   <== prod.descProp
+        priceLabel.text  <== prod.priceProp.asString()
+        stockLabel.text  <== prod.stockProp.asString()
+        farmerLabel.text <== prod.farmerNameProp
       case None =>
         idLabel.setText("");   nameLabel.setText(""); descLabel.setText("")
         priceLabel.setText(""); stockLabel.setText(""); farmerLabel.setText("")
   end showDetails
 
-  // Button handlers
-  /** Customer: add selected product (qty 1) to cart */
+  // Customer: add selected product (qty 1) to cart
   @FXML def handleAddToCart(a: ActionEvent): Unit =
     val p = productTable.getSelectionModel.getSelectedItem
     if p == null then
@@ -117,44 +112,38 @@ class ProductOverviewController:
         contentText = s"${p.name} (qty 1)"
       }.showAndWait()
 
-  /** Farmer: create a new product */
+  // Farmer: create a new product
   @FXML def handleNew(a: ActionEvent): Unit =
-    // Pick the first known farmer; create one if missing (demo seed)
-    val farmer = Database.users.collectFirst { case f: Farmer => f }
+    val farmer = UserDAO.all().collectFirst { case f: Farmer => f }
       .getOrElse {
-        val f = new Farmer("farmer1", "hash123", "Green Valley Farm")
-        Database.addUser(f); f
+        val f = new Farmer("farmer1", "hash123", "Cameron Highland Farm"); UserDAO.insert(f); f
       }
 
     val tmp = Product("NEW-ID", "New Product", "", 1.0, 0, farmer)
     val ok  = MainApp.showProductEditDialog(tmp)
     if ok then
-      Database.addProduct(tmp)
+      ProductDAO.upsert(tmp)
       MainApp.productData += tmp
-  // If cart view existed, no sync needed here (new product isn't in cart yet)
 
-  /** Farmer: edit the selected product and sync cart */
+  // Farmer: edit selected product and sync cart
   @FXML def handleEdit(a: ActionEvent): Unit =
     val p = productTable.getSelectionModel.getSelectedItem
     if p == null then
       new Alert(AlertType.Warning){
         title = "No Selection"
         headerText = "No product selected."
-        contentText = "Please select a product in the table."
+        contentText = "Please select a product to edit."
       }.showAndWait()
     else
-      val edited = p.copy() // case-class copy for dialog editing
+      val edited = p.copy()
       val ok = MainApp.showProductEditDialog(edited)
       if ok then
-        // Update storage
-        Database.updateProduct(edited)
-        // Update table model
+        ProductDAO.upsert(edited)
         val idx = MainApp.productData.indexWhere(_.id == edited.id)
         if idx >= 0 then MainApp.productData.update(idx, edited)
-        // Keep cart pointing at latest product instances
-        MainApp.cart.syncWith(Database.products)
+        MainApp.cart.syncWith(ProductDAO.all())
 
-  /** Farmer: delete selected product and remove from cart */
+  // Farmer: delete selected product and remove from cart
   @FXML def handleDelete(a: ActionEvent): Unit =
     val idx = productTable.getSelectionModel.getSelectedIndex
     val p   = productTable.getSelectionModel.getSelectedItem
@@ -162,12 +151,11 @@ class ProductOverviewController:
       new Alert(AlertType.Warning){
         title = "No Selection"
         headerText = "No product selected."
-        contentText = "Please select a product in the table."
+        contentText = "Please select a product to delete."
       }.showAndWait()
     else
-      Database.removeProduct(p.id)
+      ProductDAO.delete(p.id)
       MainApp.productData.remove(idx)
-      // Also drop it from the cart
       MainApp.cart.remove(p.id)
 
   @FXML def handleViewCart(a: ActionEvent): Unit =
