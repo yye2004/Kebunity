@@ -70,15 +70,18 @@ object MainApp extends JFXApp3:
   end showWelcome
 
   def showProductOverview(): Unit =
+    if (currentRole.isEmpty) {
+      showLogin(); return
+    } // guard
     val po = getClass.getResource("/yinger.view/ProductOverview.fxml")
-    val l  = new FXMLLoader(po)
+    val l = new FXMLLoader(po);
     l.load()
     val pane = Option(l.getRoot[jfx.layout.AnchorPane])
     rootPane.get.center = pane.get
   end showProductOverview
 
   /** Open the Product Edit dialog in a modal stage and return okClicked */
-  def showProductEditDialog(product: Product): Boolean =
+  def showProductEditDialog(product: Product): Option[Product] = {
     val res    = getClass.getResource("/yinger.view/ProductEditDialog.fxml")
     val loader = new FXMLLoader(res)
     loader.load()
@@ -90,13 +93,13 @@ object MainApp extends JFXApp3:
       initModality(scalafx.stage.Modality.ApplicationModal)
       title = "Edit Product"
       scene = new sfx.Scene():
-        root = dlgRoot.get   // set the Scene's root Node
+        root = dlgRoot.get
 
     ctrl.dialogStage = dlg
     ctrl.product = product
     dlg.showAndWait()
-    ctrl.okClicked
-  end showProductEditDialog
+    if ctrl.okClicked then Some(ctrl.product) else None
+  }
 
   def showCart(): Unit =
     val res = Option(getClass.getResource("/yinger.view/Cart.fxml"))
@@ -121,6 +124,10 @@ object MainApp extends JFXApp3:
   }
 
   def showFarmerDashboard(): Unit = {
+    if (currentRole.isEmpty) {
+      showLogin();
+      return
+    } // guard
     val res = getClass.getResource("/yinger/view/FarmerDashboard.fxml")
     val l = new FXMLLoader(res);
     l.load()
