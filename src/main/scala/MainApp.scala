@@ -9,7 +9,7 @@ import javafx.scene as jfx
 import scalafx.collections.ObservableBuffer
 import scalafx.scene.image.Image
 import yinger.model.{Farmer, Product, Role, Cart}
-import yinger.util.{Database, Validation}
+import yinger.util.{Database, Validation,ProductDAO, UserDAO}
 import yinger.view.ProductEditDialogController
 import yinger.view.ProductOverviewController
 import yinger.view.RootLayoutController
@@ -30,18 +30,22 @@ object MainApp extends JFXApp3:
 
   override def start(): Unit =
     // Seed minimal data (1 farmer + some products)
-    if (Database.users.isEmpty) {
+    Database.setupDB()
+
+    // Seed a demo farmer & some products only if DB is empty
+    if (UserDAO.all().isEmpty) {
       val demoFarmer = new Farmer("farmer1", "hash123", "Cameron Highland Farm")
-      Database.addUser(demoFarmer)
-      Database.products ++= Seq(
-        Product("P1001", "Organic Carrot", "Sweet & crunchy", 4.50, 30, demoFarmer),
-        Product("P1002", "Brown Rice", "Unpolished long-grain", 8.90, 45, demoFarmer),
-        Product("P1003", "Organic Eco Brown Rice", "Unpolished brown long-grain", 10.90, 100, demoFarmer)
-      )
+      UserDAO.insert(demoFarmer)
+    }
+    if (ProductDAO.all().isEmpty) {
+      val f = UserDAO.find("farmer1").get.asInstanceOf[Farmer]
+      ProductDAO.upsert(Product("P1001", "Organic Carrot", "Sweet & crunchy", 4.50, 30, f))
+      ProductDAO.upsert(Product("P1002", "Brown Rice", "Unpolished long-grain", 8.90, 45, f))
+      ProductDAO.upsert(Product("P1003", "Organic Eco Brown Rice", "Unpolished brown long-grain", 10.90, 100, f))
     }
 
     productData.clear()
-    productData ++= Database.products
+    productData ++= ProductDAO.all()
 
     val rootResource = getClass.getResource("/yinger.view/RootLayout.fxml")
     val loader = new FXMLLoader(rootResource)
@@ -101,3 +105,24 @@ object MainApp extends JFXApp3:
     loader.load()
     val pane = Option(loader.getRoot[jfx.layout.AnchorPane]).get
     rootPane.get.center = pane
+
+  def showLogin(): Unit = {
+    val res = getClass.getResource("/yinger/view/Login.fxml")
+    val l = new FXMLLoader(res);
+    l.load()
+    rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
+  }
+
+  def showSignup(): Unit = {
+    val res = getClass.getResource("/yinger/view/Signup.fxml")
+    val l = new FXMLLoader(res);
+    l.load()
+    rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
+  }
+
+  def showFarmerDashboard(): Unit = {
+    val res = getClass.getResource("/yinger/view/FarmerDashboard.fxml")
+    val l = new FXMLLoader(res);
+    l.load()
+    rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
+  }
