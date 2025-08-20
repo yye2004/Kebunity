@@ -2,14 +2,14 @@ package yinger.view
 
 import javafx.fxml.FXML
 import javafx.scene.control.{Label, TableColumn, TableView}
-import scalafx.Includes.*
+import scalafx.Includes._
 import scalafx.collections.ObservableBuffer
 import scalafx.scene.control.{Alert, ButtonType}
+import scalafx.beans.property.{StringProperty, IntegerProperty, DoubleProperty}
 
 import yinger.MainApp
 import yinger.model.CartItem
-import yinger.util.Database
-import scalafx.beans.property.{StringProperty, IntegerProperty, DoubleProperty}
+import yinger.util.ProductDAO
 
 class CartController:
 
@@ -20,23 +20,18 @@ class CartController:
   @FXML private var totalLabel: Label                                    = _
 
   def initialize(): Unit =
-    // columns
     nameColumn.setCellValueFactory (ci => StringProperty(ci.getValue.product.name).delegate)
     qtyColumn.setCellValueFactory  (ci => IntegerProperty(ci.getValue.quantity).asObject())
     priceColumn.setCellValueFactory(ci => DoubleProperty(ci.getValue.product.price).asObject())
-
     refreshView()
   end initialize
 
-  /** Refresh table items and total label */
   private def refreshView(): Unit =
     cartTable.items = ObservableBuffer.from(MainApp.cart.all)
     totalLabel.setText(f"${MainApp.cart.total}%.2f")
   end refreshView
 
-  /** Clear the cart (no stock changes) */
   @FXML def handleClear(): Unit =
-    // remove every item by id
     MainApp.cart.all.map(_.product.id).foreach(MainApp.cart.remove)
     refreshView()
     new Alert(Alert.AlertType.Information){
@@ -46,12 +41,6 @@ class CartController:
     }.showAndWait()
   end handleClear
 
-  /** Proceed to checkout:
-   *  - confirm
-   *  - reduce stock
-   *  - refresh product list
-   *  - clear cart
-   */
   @FXML def handleCheckout(): Unit =
     if MainApp.cart.all.isEmpty then
       new Alert(Alert.AlertType.Warning){
@@ -69,24 +58,22 @@ class CartController:
 
     confirm match
       case Some(ButtonType.OK) =>
-        // 1) reduce stock in Database.products and update table model
+        // 1) Reduce stock in DB and refresh table model
         MainApp.cart.all.foreach { ci =>
-          val id = ci.product.id
-          val idx = Database.products.indexWhere(_.id == id)
-          if idx >= 0 then
-            val current  = Database.products(idx)
-            val newStock = math.max(0, current.stock - ci.quantity)
-            val updated  = current.copy(stock = newStock)
-            Database.products.update(idx, updated)
+          val id       = ci.product.id
+          val newStock = math.max(0, ci.product.stock - ci.quantity)
+          ProductDAO.updateStock(id, newStock)
 
-            val tIdx = MainApp.productData.indexWhere(_.id == id)
-            if tIdx >= 0 then MainApp.productData.update(tIdx, updated)
+          val tIdx = MainApp.productData.indexWhere(_.id == id)
+          if tIdx >= 0 then
+            MainApp.productData.update(tIdx, MainApp.productData(tIdx).copy(stock = newStock))
         }
-        // 2) clear cart and refresh cart view
+
+        // 2) Clear cart and refresh cart view
         MainApp.cart.all.map(_.product.id).foreach(MainApp.cart.remove)
         refreshView()
 
-        // 3) success message
+        // 3) Success message
         new Alert(Alert.AlertType.Information){
           title = "Order Placed"
           headerText = "Checkout Successful"
@@ -96,8 +83,7 @@ class CartController:
       case _ => () // cancelled
   end handleCheckout
 
-  @FXML
-  def handleBack(): Unit =
+  @FXML def handleBack(): Unit =
     MainApp.showProductOverview()
 
 end CartController
