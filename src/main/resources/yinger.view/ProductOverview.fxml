@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
@@ -9,91 +8,97 @@
             fx:controller="yinger.view.ProductOverviewController">
 
     <children>
-        <BorderPane AnchorPane.topAnchor="0" AnchorPane.leftAnchor="0"
-                    AnchorPane.rightAnchor="0" AnchorPane.bottomAnchor="0">
+        <VBox spacing="10"
+              AnchorPane.topAnchor="0.0" AnchorPane.leftAnchor="0.0"
+              AnchorPane.rightAnchor="0.0" AnchorPane.bottomAnchor="0.0">
 
-            <!-- LEFT: products table -->
-            <left>
-                <VBox spacing="8" BorderPane.alignment="CENTER">
-                    <children>
-                        <Label text="Products" style="-fx-font-weight: bold;"/>
-                        <TableView fx:id="productTable" prefWidth="420" prefHeight="360">
-                            <columns>
-                                <TableColumn fx:id="nameColumn" text="Name" prefWidth="200"/>
-                                <TableColumn fx:id="priceColumn" text="Price" prefWidth="100"/>
-                                <TableColumn fx:id="stockColumn" text="Stock" prefWidth="100"/>
-                            </columns>
-                        </TableView>
-                    </children>
-                    <padding>
-                        <Insets top="10" right="10" bottom="10" left="10"/>
-                    </padding>
-                </VBox>
-            </left>
+            <children>
+                <!-- in-window navbar -->
+                <fx:include source="NavBar.fxml"/>
 
-            <!-- CENTER/RIGHT: selected product details -->
-            <center>
-                <VBox spacing="10" BorderPane.alignment="CENTER_LEFT">
-                    <children>
-                        <Label text="Details" style="-fx-font-weight: bold;"/>
-                        <GridPane hgap="8" vgap="8">
-                            <columnConstraints>
-                                <ColumnConstraints minWidth="90"/>
-                                <ColumnConstraints hgrow="ALWAYS"/>
-                            </columnConstraints>
-                            <rowConstraints>
-                                <RowConstraints/>
-                                <RowConstraints/>
-                                <RowConstraints/>
-                                <RowConstraints/>
-                                <RowConstraints/>
-                                <RowConstraints/>
-                            </rowConstraints>
+                <!-- page body -->
+                <BorderPane>
 
+                    <!-- LEFT: products table -->
+                    <left>
+                        <VBox spacing="8" BorderPane.alignment="CENTER">
                             <children>
-                                <Label text="ID:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                                <Label fx:id="idLabel" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-
-                                <Label text="Name:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                                <Label fx:id="nameLabel" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-
-                                <Label text="Description:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                                <Label fx:id="descLabel" wrapText="true" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-
-                                <Label text="Price:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-                                <Label fx:id="priceLabel" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-
-                                <Label text="Stock:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-                                <Label fx:id="stockLabel" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
-
-                                <Label text="Farmer:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-                                <Label fx:id="farmerLabel" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                                <Label text="Products" style="-fx-font-weight: bold;"/>
+                                <TableView fx:id="productTable" prefWidth="420" prefHeight="360">
+                                    <columns>
+                                        <TableColumn fx:id="nameColumn"  text="Name"  prefWidth="200"/>
+                                        <TableColumn fx:id="priceColumn" text="Price" prefWidth="100"/>
+                                        <TableColumn fx:id="stockColumn" text="Stock" prefWidth="100"/>
+                                    </columns>
+                                </TableView>
                             </children>
-                        </GridPane>
-                    </children>
-                    <padding>
-                        <Insets top="10" right="10" bottom="10" left="10"/>
-                    </padding>
-                </VBox>
-            </center>
+                            <padding>
+                                <Insets top="10" right="10" bottom="10" left="10"/>
+                            </padding>
+                        </VBox>
+                    </left>
 
-            <!-- BOTTOM: actions -->
-            <bottom>
-                <HBox spacing="10" alignment="CENTER_RIGHT">
-                    <children>
-                        <Button fx:id="newButton"    text="New"    onAction="#handleNew"/>
-                        <Button fx:id="editButton"   text="Edit"   onAction="#handleEdit"/>
-                        <Button fx:id="deleteButton" text="Delete" onAction="#handleDelete"/>
-                        <Separator orientation="VERTICAL"/>
-                        <Button fx:id="addToCartButton" text="Add to Cart" onAction="#handleAddToCart"/>
-                        <Button fx:id="viewCartButton"  text="View Cart"   onAction="#handleViewCart"/>
-                    </children>
-                    <padding>
-                        <Insets top="10" right="10" bottom="10" left="10"/>
-                    </padding>
-                </HBox>
-            </bottom>
+                    <!-- CENTER: selected product details -->
+                    <center>
+                        <VBox spacing="10" BorderPane.alignment="CENTER_LEFT">
+                            <children>
+                                <Label text="Details" style="-fx-font-weight: bold;"/>
+                                <GridPane hgap="8" vgap="8">
+                                    <columnConstraints>
+                                        <ColumnConstraints minWidth="90"/>
+                                        <ColumnConstraints hgrow="ALWAYS"/>
+                                    </columnConstraints>
+                                    <rowConstraints>
+                                        <RowConstraints/><RowConstraints/><RowConstraints/>
+                                        <RowConstraints/><RowConstraints/><RowConstraints/>
+                                    </rowConstraints>
 
-        </BorderPane>
+                                    <children>
+                                        <Label text="ID:"           GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                        <Label fx:id="idLabel"      GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                                        <Label text="Name:"         GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                        <Label fx:id="nameLabel"    GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                                        <Label text="Description:"  GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                        <Label fx:id="descLabel"    wrapText="true" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                                        <Label text="Price:"        GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                        <Label fx:id="priceLabel"   GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                                        <Label text="Stock:"        GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                                        <Label fx:id="stockLabel"   GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                                        <Label text="Farmer:"       GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                                        <Label fx:id="farmerLabel"  GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                                    </children>
+                                </GridPane>
+                            </children>
+                            <padding>
+                                <Insets top="10" right="10" bottom="10" left="10"/>
+                            </padding>
+                        </VBox>
+                    </center>
+
+                    <!-- BOTTOM: actions -->
+                    <bottom>
+                        <HBox spacing="10" alignment="CENTER_RIGHT">
+                            <children>
+                                <Button fx:id="newButton"       text="New"        onAction="#handleNew"/>
+                                <Button fx:id="editButton"      text="Edit"       onAction="#handleEdit"/>
+                                <Button fx:id="deleteButton"    text="Delete"     onAction="#handleDelete"/>
+                                <Separator orientation="VERTICAL"/>
+                                <Button fx:id="addToCartButton" text="Add to Cart" onAction="#handleAddToCart"/>
+                                <Button fx:id="viewCartButton"  text="View Cart"   onAction="#handleViewCart"/>
+                            </children>
+                            <padding>
+                                <Insets top="10" right="10" bottom="10" left="10"/>
+                            </padding>
+                        </HBox>
+                    </bottom>
+
+                </BorderPane>
+            </children>
+        </VBox>
     </children>
 </AnchorPane>

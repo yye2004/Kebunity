@@ -12,3 +12,6 @@ class RootLayoutController:
 
   @FXML def handleHome(action: ActionEvent): Unit =
     MainApp.showProductOverview()
+
+  @FXML def handleAbout(): Unit =
+    MainApp.showAbout()

@@ -2,14 +2,15 @@ package yinger.view
 
 import javafx.fxml.FXML
 import javafx.scene.control.{Label, TableColumn, TableView}
+import java.time.Instant
 import scalafx.Includes._
 import scalafx.collections.ObservableBuffer
 import scalafx.scene.control.{Alert, ButtonType}
 import scalafx.beans.property.{StringProperty, IntegerProperty, DoubleProperty}
 
 import yinger.MainApp
-import yinger.model.CartItem
-import yinger.util.ProductDAO
+import yinger.model.{CartItem, OrderSummary}
+import yinger.util.{OrderDAO, ProductDAO}
 
 class CartController:
 
@@ -19,31 +20,29 @@ class CartController:
   @FXML private var priceColumn:TableColumn[CartItem, java.lang.Double]  = _
   @FXML private var totalLabel: Label                                    = _
 
-  private def bindQtyEditor(): Unit = {
+  private def bindQtyEditor(): Unit =
     qtyColumn.setCellFactory(_ => new javafx.scene.control.TableCell[CartItem, java.lang.Integer] {
       private val spinner = new javafx.scene.control.Spinner[Int](1, 999, 1)
-
-      override def updateItem(value: java.lang.Integer, empty: Boolean): Unit = {
+      override def updateItem(value: java.lang.Integer, empty: Boolean): Unit =
         super.updateItem(value, empty)
-        if (empty || getTableRow == null || getTableRow.getItem == null) {
-          setGraphic(null); return
-        }
-        val item = getTableRow.getItem.asInstanceOf[CartItem]
-        spinner.getValueFactory.setValue(item.quantity)
-        spinner.valueProperty.addListener((_, _, v: Int) => {
-          MainApp.cart.update(item.product.id, v)
-          refreshView()
-        })
-        setGraphic(spinner)
-      }
+        if empty || getTableRow == null || getTableRow.getItem == null then
+          setGraphic(null)
+        else
+          val item = getTableRow.getItem.asInstanceOf[CartItem]
+          spinner.getValueFactory.setValue(item.quantity)
+          spinner.valueProperty.addListener((_, _, v: Int) =>
+            MainApp.cart.update(item.product.id, v)
+            refreshView()
+          )
+          setGraphic(spinner)
     })
-  }
-  
+
   def initialize(): Unit =
     nameColumn.setCellValueFactory (ci => StringProperty(ci.getValue.product.name).delegate)
     qtyColumn.setCellValueFactory  (ci => IntegerProperty(ci.getValue.quantity).asObject())
     priceColumn.setCellValueFactory(ci => DoubleProperty(ci.getValue.product.price).asObject())
     refreshView()
+  // bindQtyEditor() // enable if you want editable qty cells
   end initialize
 
   private def refreshView(): Unit =
@@ -78,27 +77,55 @@ class CartController:
 
     confirm match
       case Some(ButtonType.OK) =>
-        // 1) Reduce stock in DB and refresh table model
-        MainApp.cart.all.foreach { ci =>
+        // must be logged in
+        val username = MainApp.currentUsername.getOrElse {
+          new Alert(Alert.AlertType.Warning){
+            title = "Login required"
+            headerText = "Please log in first."
+            contentText = "You must be signed in to place an order."
+          }.showAndWait()
+          return
+        }
+
+        // capture items & totals BEFORE mutations
+        val items       = MainApp.cart.all
+        val totalBefore = items.map(ci => ci.product.price * ci.quantity).sum
+        val countBefore = items.map(_.quantity).sum
+
+        // 1) reduce stock and refresh list
+        items.foreach { ci =>
           val id       = ci.product.id
           val newStock = math.max(0, ci.product.stock - ci.quantity)
           ProductDAO.updateStock(id, newStock)
-
           val tIdx = MainApp.productData.indexWhere(_.id == id)
           if tIdx >= 0 then
             MainApp.productData.update(tIdx, MainApp.productData(tIdx).copy(stock = newStock))
         }
 
-        // 2) Clear cart and refresh cart view
-        MainApp.cart.all.map(_.product.id).foreach(MainApp.cart.remove)
+        // 2) persist order with the logged-in username
+        val orderId = OrderDAO.createOrder(
+          customerUsername = username,
+          items            = items,
+          total            = totalBefore,
+          paymentMethod    = None,
+          shippingMethod   = None
+        )
+
+        // 3) clear cart and refresh
+        items.map(_.product.id).foreach(MainApp.cart.remove)
         refreshView()
 
-        // 3) Success message
-        new Alert(Alert.AlertType.Information){
-          title = "Order Placed"
-          headerText = "Checkout Successful"
-          contentText = "Thank you! Your order has been placed."
-        }.showAndWait()
+        // 4) show confirmation page
+        val summary = OrderSummary(
+          id               = orderId,
+          customerUsername = username,
+          total            = totalBefore,
+          itemCount        = countBefore,
+          paymentMethod    = None,
+          shippingMethod   = None,
+          createdAt        = Instant.now()
+        )
+        MainApp.showOrderConfirmation(summary)
 
       case _ => () // cancelled
   end handleCheckout

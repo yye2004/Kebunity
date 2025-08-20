@@ -26,15 +26,13 @@
 
                 <Menu text="Help">
                     <items>
-                        <MenuItem text="About" />
+                        <MenuItem text="About" onAction="#handleAbout"/>
                     </items>
                 </Menu>
-            <Menu text="_Logout" />
-            <Menu text="_Product" />
-            <Menu text="_Profile" />
-            <Menu text="_Cart" />
+
             </menus>
         </MenuBar>
+
     </top>
 
     <!-- The center content (ProductOverview) will be injected by MainApp.showProductOverview() -->

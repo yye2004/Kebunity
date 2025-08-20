@@ -79,19 +79,36 @@ class ProductOverviewController:
         Option(viewCartButton).foreach(_.setVisible(true))
   end applyRoleUI
 
+  // ProductOverviewController.scala
+
+  private def unbindAllLabels(): Unit =
+    if idLabel != null then idLabel.text.unbind()
+    if nameLabel != null then nameLabel.text.unbind()
+    if descLabel != null then descLabel.text.unbind()
+    if priceLabel != null then priceLabel.text.unbind()
+    if stockLabel != null then stockLabel.text.unbind()
+    if farmerLabel != null then farmerLabel.text.unbind()
+
   private def showDetails(p: Option[Product]): Unit =
+    // always unbind first to avoid "bound value cannot be set"
+    unbindAllLabels()
+
     p match
       case Some(prod) =>
-        idLabel.text     <== prod.idProp
-        nameLabel.text   <== prod.nameProp
-        descLabel.text   <== prod.descProp
-        priceLabel.text  <== prod.priceProp.asString()
-        stockLabel.text  <== prod.stockProp.asString()
+        idLabel.text <== prod.idProp
+        nameLabel.text <== prod.nameProp
+        descLabel.text <== prod.descProp
+        priceLabel.text <== prod.priceProp.asString()
+        stockLabel.text <== prod.stockProp.asString()
         farmerLabel.text <== prod.farmerNameProp
       case None =>
-        idLabel.setText("");   nameLabel.setText(""); descLabel.setText("")
-        priceLabel.setText(""); stockLabel.setText(""); farmerLabel.setText("")
-  end showDetails
+        idLabel.setText("");
+        nameLabel.setText("");
+        descLabel.setText("")
+        priceLabel.setText("");
+        stockLabel.setText("");
+        farmerLabel.setText("")
+
 
   // Customer: add selected product (qty 1) to cart
   @FXML def handleAddToCart(a: ActionEvent): Unit =
@@ -120,31 +137,32 @@ class ProductOverviewController:
   @FXML def handleNew(a: ActionEvent): Unit =
     val farmer = UserDAO.all().collectFirst { case f: Farmer => f }
       .getOrElse {
-        val f = new Farmer("farmer1", "hash123", "Cameron Highland Farm");
-        UserDAO.insert(f);
-        f
+        val f = new Farmer("farmer1", "hash123", "Cameron Highland Farm"); UserDAO.insert(f); f
       }
-
     val draft = Product("NEW-ID", "New Product", "", 1.0, 0, farmer)
-    MainApp.showProductEditDialog(draft).foreach { edited =>
-      ProductDAO.upsert(edited)
-      MainApp.productData += edited
+    MainApp.showProductEditDialog(draft).foreach { p =>
+      ProductDAO.upsert(p)
+      MainApp.productData += p
     }
 
   // Edit product
   @FXML def handleEdit(a: ActionEvent): Unit =
-    val selected = productTable.getSelectionModel.getSelectedItem
-    if selected == null then
-      new Alert(AlertType.Warning) {
+    val p = productTable.getSelectionModel.getSelectedItem
+    if p == null then
+      new Alert(AlertType.Warning){
         title = "No Selection"
         headerText = "No product selected."
-        contentText = "Please select a product to edit."
+        contentText = "Please select a product in the table."
       }.showAndWait()
     else
-      MainApp.showProductEditDialog(selected).foreach { edited =>
-        ProductDAO.upsert(edited)
-        val idx = MainApp.productData.indexWhere(_.id == edited.id)
-        if idx >= 0 then MainApp.productData.update(idx, edited)
+      val edited = p.copy()
+      MainApp.showProductEditDialog(edited).foreach { updated =>
+        // persist
+        ProductDAO.upsert(updated)
+        // refresh table
+        val i = MainApp.productData.indexWhere(_.id == updated.id)
+        if i >= 0 then MainApp.productData.update(i, updated)
+        // keep cart items pointing to latest instances
         MainApp.cart.syncWith(ProductDAO.all())
       }
 
@@ -152,17 +170,18 @@ class ProductOverviewController:
   // Farmer: delete selected product and remove from cart
   @FXML def handleDelete(a: ActionEvent): Unit =
     val idx = productTable.getSelectionModel.getSelectedIndex
-    val p   = productTable.getSelectionModel.getSelectedItem
+    val p = productTable.getSelectionModel.getSelectedItem
     if idx < 0 || p == null then
-      new Alert(AlertType.Warning){
+      new Alert(AlertType.Warning) {
         title = "No Selection"
         headerText = "No product selected."
-        contentText = "Please select a product to delete."
+        contentText = "Please select a product in the table."
       }.showAndWait()
     else
       ProductDAO.delete(p.id)
       MainApp.productData.remove(idx)
       MainApp.cart.remove(p.id)
+
 
   @FXML def handleViewCart(a: ActionEvent): Unit =
     MainApp.showCart()

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ToolBar xmlns="http://javafx.com/javafx"
+         xmlns:fx="http://javafx.com/fxml"
+         fx:controller="yinger.view.NavBarController">
+    <items>
+        <Button fx:id="homeBtn"      text="Home"      onAction="#handleHome"/>
+        <Button fx:id="shopBtn"      text="Shop"      onAction="#handleShop"/>
+        <Button fx:id="dashboardBtn" text="Dashboard" onAction="#handleDashboard"/>
+        <Button fx:id="cartBtn"      text="Cart"      onAction="#handleCart"/>
+        <Button fx:id="ordersBtn"    text="Orders"    onAction="#handleOrders"/>
+
+        <Separator/>
+
+        <MenuButton fx:id="profileMenu" text="Guest">
+            <items>
+                <MenuItem text="Profile"             onAction="#handleProfile"/>
+                <SeparatorMenuItem/>
+                <MenuItem fx:id="loginItem"  text="Sign In" onAction="#handleLogin"/>
+                <MenuItem fx:id="logoutItem" text="Logout"  onAction="#handleLogout"/>
+            </items>
+        </MenuButton>
+    </items>
+</ToolBar>

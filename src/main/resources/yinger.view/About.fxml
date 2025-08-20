@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            prefWidth="600" prefHeight="360">
+    <children>
+        <VBox spacing="12"
+              AnchorPane.topAnchor="16" AnchorPane.bottomAnchor="16"
+              AnchorPane.leftAnchor="16" AnchorPane.rightAnchor="16">
+            <children>
+                <Label text="About Kebunity"
+                       style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+                <TextArea editable="false" wrapText="true">
+                    
+                        <text>
+                            Kebunity is a platform that unites smallholder farmers and customers
+                            to directly source organic foods. Aligned with UN SDG 2 (Zero Hunger),
+                            Kebunity improves access to affordable, nutritious food while increasing
+                            farmers’ income through fair pricing and fewer intermediaries. It supports
+                            resilient local food systems, reduces post-harvest loss via clear stock
+                            visibility and direct orders, and builds trust with simple, role-based
+                            features for Customers and Farmers.
+                        </text>
+
+                </TextArea>
+            </children>
+            <padding>
+                <Insets top="8" right="8" bottom="8" left="8"/>
+            </padding>
+        </VBox>
+    </children>
+</AnchorPane>

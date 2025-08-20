@@ -8,11 +8,14 @@ import scalafx.scene as sfx
 import javafx.scene as jfx
 import scalafx.collections.ObservableBuffer
 import scalafx.scene.image.Image
-import yinger.model.{Farmer, Product, Role, Cart}
+import yinger.model.{Farmer, Product, Role, Cart, OrderSummary, User}
 import yinger.util.{Database, Validation,ProductDAO, UserDAO}
 import yinger.view.ProductEditDialogController
 import yinger.view.ProductOverviewController
 import yinger.view.RootLayoutController
+import yinger.view.OrderConfirmationController
+import scalafx.scene.control.{Alert}
+import scalafx.scene.control.Alert.AlertType
 
 object MainApp extends JFXApp3:
 
@@ -27,6 +30,10 @@ object MainApp extends JFXApp3:
 
   // MainApp.scala (top-level vals/vars)
   val cart = new Cart
+
+  // inside object MainApp:
+  var currentUsername: Option[String] = None
+
 
   override def start(): Unit =
     // Seed minimal data (1 farmer + some products)
@@ -103,21 +110,21 @@ object MainApp extends JFXApp3:
 
   def showCart(): Unit =
     val res = Option(getClass.getResource("/yinger.view/Cart.fxml"))
-      .getOrElse(throw new IllegalStateException("Missing resource: /yinger/view/Cart.fxml"))
+      .getOrElse(throw new IllegalStateException("Missing resource: /yinger.view/Cart.fxml"))
     val loader = new FXMLLoader(res)
     loader.load()
     val pane = Option(loader.getRoot[jfx.layout.AnchorPane]).get
     rootPane.get.center = pane
 
   def showLogin(): Unit = {
-    val res = getClass.getResource("/yinger/view/Login.fxml")
+    val res = getClass.getResource("/yinger.view/Login.fxml")
     val l = new FXMLLoader(res);
     l.load()
     rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
   }
 
   def showSignup(): Unit = {
-    val res = getClass.getResource("/yinger/view/Signup.fxml")
+    val res = getClass.getResource("/yinger.view/Signup.fxml")
     val l = new FXMLLoader(res);
     l.load()
     rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
@@ -128,8 +135,41 @@ object MainApp extends JFXApp3:
       showLogin();
       return
     } // guard
-    val res = getClass.getResource("/yinger/view/FarmerDashboard.fxml")
+    val res = getClass.getResource("/yinger.view/FarmerDashboard.fxml")
     val l = new FXMLLoader(res);
     l.load()
     rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
   }
+
+  def showOrderConfirmation(os: OrderSummary): Unit =
+    try
+      val res = getClass.getResource("/yinger.view/OrderConfirmation.fxml")
+      require(res != null, "Missing FXML: /yinger.view/OrderConfirmation.fxml (check folder + path)")
+      val l = new FXMLLoader(res)
+      l.load()
+      val ctrl = l.getController[OrderConfirmationController]
+      if ctrl == null then
+        throw new IllegalStateException("Controller is null. Check fx:controller in FXML.")
+      ctrl.setOrderSummary(os)
+      rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
+    catch
+      case ex: Throwable =>
+        new Alert(AlertType.Error) {
+          title = "Order Confirmation Error"
+          headerText = "Could not open the confirmation page"
+          contentText = s"${ex.getClass.getSimpleName}: ${ex.getMessage}"
+        }.showAndWait()
+        ex.printStackTrace()
+
+  def showAbout(): Unit =
+    val res = getClass.getResource("/yinger.view/About.fxml")
+    val l = new FXMLLoader(res)
+    l.load()
+    rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
+
+  def showProfile(): Unit =
+    val res = getClass.getResource("/yinger/view/Profile.fxml")
+    require(res != null, "Missing FXML: /yinger/view/Profile.fxml")
+    val l = new FXMLLoader(res)
+    l.load()
+    rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]

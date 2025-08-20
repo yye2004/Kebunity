@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="yinger.view.OrderConfirmationController"
+            prefWidth="520" prefHeight="360">
+
+    <children>
+        <VBox spacing="14"
+              AnchorPane.topAnchor="16" AnchorPane.bottomAnchor="16"
+              AnchorPane.leftAnchor="16" AnchorPane.rightAnchor="16">
+            <children>
+                <Label text="Order Confirmed 🎉" style="-fx-font-size: 22px; -fx-font-weight: bold;"/>
+                <Label text="Thank you for your purchase. Your order details:"/>
+
+                <GridPane hgap="12" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="35"/>
+                        <ColumnConstraints percentWidth="65"/>
+                    </columnConstraints>
+                    <children>
+                        <Label text="Order ID:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <Label fx:id="orderIdLabel" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                        <Label text="Customer:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <Label fx:id="customerLabel" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                        <Label text="Items:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                        <Label fx:id="itemsLabel" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                        <Label text="Total (RM):" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                        <Label fx:id="totalLabel" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                        <Label text="Payment:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                        <Label fx:id="paymentLabel" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                        <Label text="Shipping:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                        <Label fx:id="shippingLabel" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+                        <Label text="Placed at:" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                        <Label fx:id="createdAtLabel" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+                    </children>
+                </GridPane>
+
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <children>
+                        <Button text="Back to Shop" onAction="#handleBackToShop"/>
+                        <Button text="Home" onAction="#handleHome"/>
+                    </children>
+                </HBox>
+            </children>
+            <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+        </VBox>
+    </children>
+</AnchorPane>

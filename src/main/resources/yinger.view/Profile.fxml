@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="yinger.view.ProfileController"
+            prefWidth="520" prefHeight="260">
+    <children>
+        <VBox spacing="12" AnchorPane.topAnchor="16" AnchorPane.bottomAnchor="16"
+              AnchorPane.leftAnchor="16" AnchorPane.rightAnchor="16">
+            <children>
+                <fx:include source="NavBar.fxml"/>
+                <Label text="Profile" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+                <GridPane hgap="12" vgap="8">
+                    <children>
+                        <Label text="Username:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <Label fx:id="usernameLabel" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                        <Label text="Role:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <Label fx:id="roleLabel" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                        <Label text="Farm Name:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                        <Label fx:id="farmLabel" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                    </children>
+                </GridPane>
+                <HBox alignment="CENTER_RIGHT">
+                    <children><Button text="Back" onAction="#handleBack"/></children>
+                </HBox>
+            </children>
+            <padding><Insets top="8" right="8" bottom="8" left="8"/></padding>
+        </VBox>
+    </children>
+</AnchorPane>
