@@ -4,7 +4,7 @@ import scalikejdbc.*
 import scala.util.control.NonFatal
 
 trait Database:
-  // Embedded Derby
+
   private val derbyDriver = "org.apache.derby.jdbc.EmbeddedDriver"
   private val dbURL       = "jdbc:derby:kebunityDB;create=true;"  // db file in project dir
 
