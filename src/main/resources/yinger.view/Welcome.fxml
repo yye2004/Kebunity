@@ -24,13 +24,8 @@
                 <Label text="Please select your role:" style="-fx-font-size: 16px;"/>
                 <HBox spacing="20" alignment="CENTER">
                     <children>
-                        <Button text="Customer" prefWidth="150" style="-fx-font-size: 16px;"
-                                onAction="#handleCustomer"/>
-                        <Button text="Farmer" prefWidth="150" style="-fx-font-size: 16px;"
-                                onAction="#handleFarmer"/>
                         <Button text="Sign In" onAction="#handleLogin"/>
                         <Button text="Register" onAction="#handleSignup"/>
-
                     </children>
                 </HBox>
             </children>

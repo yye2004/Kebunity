@@ -20,7 +20,7 @@
 
         <MenuButton fx:id="profileMenu" text="Guest">
             <items>
-                <MenuItem text="Profile"             onAction="#handleProfile"/>
+                <MenuItem text="Profile" onAction="#handleProfile"/>
                 <SeparatorMenuItem/>
                 <MenuItem fx:id="loginItem"  text="Sign In" onAction="#handleLogin"/>
                 <MenuItem fx:id="logoutItem" text="Logout"  onAction="#handleLogout"/>

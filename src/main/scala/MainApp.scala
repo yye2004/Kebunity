@@ -168,8 +168,8 @@ object MainApp extends JFXApp3:
     rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
 
   def showProfile(): Unit =
-    val res = getClass.getResource("/yinger/view/Profile.fxml")
-    require(res != null, "Missing FXML: /yinger/view/Profile.fxml")
+    val res = getClass.getResource("/yinger.view/Profile.fxml")
+    require(res != null, "Missing FXML: /yinger.view/Profile.fxml")
     val l = new FXMLLoader(res)
     l.load()
     rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
