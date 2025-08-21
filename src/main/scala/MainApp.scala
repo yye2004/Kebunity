@@ -173,3 +173,14 @@ object MainApp extends JFXApp3:
     val l = new FXMLLoader(res)
     l.load()
     rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
+
+  // in object MainApp
+  def showOrderHistory(): Unit = {
+    if (currentUsername.isEmpty) {
+      showLogin(); return
+    }
+    val res = getClass.getResource("/yinger.view/OrderHistory.fxml")
+    val l = new javafx.fxml.FXMLLoader(res)
+    l.load()
+    rootPane.get.center = l.getRoot[javafx.scene.layout.AnchorPane]
+  }

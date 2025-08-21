@@ -14,7 +14,7 @@
         <Button fx:id="shopBtn"      text="Shop"      onAction="#handleShop"/>
         <Button fx:id="dashboardBtn" text="Dashboard" onAction="#handleDashboard"/>
         <Button fx:id="cartBtn"      text="Cart"      onAction="#handleCart"/>
-        <Button fx:id="ordersBtn"    text="Orders"    onAction="#handleOrders"/>
+        <Button fx:id="ordersBtn" text="Orders" onAction="#handleOrderHistory"/>
 
         <Separator/>
 

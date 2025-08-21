@@ -1,0 +1,78 @@
+// yinger/view/OrderHistoryController.scala
+package yinger.view
+
+import javafx.fxml.FXML
+import javafx.scene.control.{TableView, TableColumn, Label}
+import scalafx.Includes.*
+import scalafx.collections.ObservableBuffer
+import scalafx.beans.property.{StringProperty, IntegerProperty, DoubleProperty, LongProperty}
+import java.time.format.DateTimeFormatter
+import java.time.ZoneId
+import yinger.MainApp
+import yinger.model.OrderSummary
+import yinger.util.OrderDAO
+
+case class OrderLineView(name: String, quantity: Int, price: Double, lineTotal: Double)
+
+class OrderHistoryController {
+
+  // top list
+  @FXML private var ordersTable:  TableView[OrderSummary]                     = _
+  @FXML private var idCol:        TableColumn[OrderSummary, java.lang.Long]   = _
+  @FXML private var itemsCol:     TableColumn[OrderSummary, java.lang.Integer]= _
+  @FXML private var totalCol:     TableColumn[OrderSummary, java.lang.Double] = _
+  @FXML private var dateCol:      TableColumn[OrderSummary, String]           = _
+  @FXML private var payCol:       TableColumn[OrderSummary, String]           = _
+  @FXML private var shipCol:      TableColumn[OrderSummary, String]           = _
+
+  // details
+  @FXML private var linesTable:   TableView[OrderLineView]                    = _
+  @FXML private var lineNameCol:  TableColumn[OrderLineView, String]          = _
+  @FXML private var lineQtyCol:   TableColumn[OrderLineView, java.lang.Integer]= _
+  @FXML private var linePriceCol: TableColumn[OrderLineView, java.lang.Double] = _
+  @FXML private var lineTotalCol: TableColumn[OrderLineView, java.lang.Double] = _
+
+  private val dateFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+
+  def initialize(): Unit = {
+    // Orders columns
+    idCol.setCellValueFactory    (c => LongProperty(c.getValue.id).asObject())
+    itemsCol.setCellValueFactory (c => IntegerProperty(c.getValue.itemCount).asObject())
+    totalCol.setCellValueFactory (c => DoubleProperty(c.getValue.total).asObject())
+    dateCol.setCellValueFactory  (c => {
+      val zdt = c.getValue.createdAt.atZone(ZoneId.systemDefault())
+      StringProperty(zdt.format(dateFmt)).delegate
+    })
+    payCol.setCellValueFactory   (c => StringProperty(c.getValue.paymentMethod.getOrElse("-")).delegate)
+    shipCol.setCellValueFactory  (c => StringProperty(c.getValue.shippingMethod.getOrElse("-")).delegate)
+
+    // Lines columns
+    lineNameCol.setCellValueFactory (c => StringProperty(c.getValue.name).delegate)
+    lineQtyCol.setCellValueFactory  (c => IntegerProperty(c.getValue.quantity).asObject())
+    linePriceCol.setCellValueFactory(c => DoubleProperty(c.getValue.price).asObject())
+    lineTotalCol.setCellValueFactory(c => DoubleProperty(c.getValue.lineTotal).asObject())
+
+    loadOrders()
+
+    ordersTable.getSelectionModel.selectedItemProperty.addListener((_, _, sel) => {
+      if (sel != null) loadLines(sel.id) else linesTable.setItems(ObservableBuffer.empty)
+    })
+  }
+
+  private def loadOrders(): Unit = {
+    val u = MainApp.currentUsername.getOrElse {
+      // if not logged in, redirect to login
+      MainApp.showLogin(); return
+    }
+    val data = ObservableBuffer.from(OrderDAO.summariesForUser(u))
+    ordersTable.setItems(data)
+    if (data.nonEmpty) ordersTable.getSelectionModel.select(0)
+  }
+
+  private def loadLines(orderId: Long): Unit = {
+    val rows = OrderDAO.linesForOrder(orderId).map { li =>
+      OrderLineView(li.productName, li.quantity, li.price, li.lineTotal)
+    }
+    linesTable.setItems(ObservableBuffer.from(rows))
+  }
+}

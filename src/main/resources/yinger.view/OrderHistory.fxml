@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="yinger.view.OrderHistoryController"
+            prefWidth="720" prefHeight="480">
+
+    <children>
+        <VBox spacing="10"
+              AnchorPane.topAnchor="0.0" AnchorPane.leftAnchor="0.0"
+              AnchorPane.rightAnchor="0.0" AnchorPane.bottomAnchor="0.0">
+            <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+
+            <children>
+                <!-- navbar -->
+                <fx:include source="/yinger.view/NavBar.fxml"/>
+
+                <Label text="Order History" style="-fx-font-size:18px; -fx-font-weight:bold;"/>
+
+                <!-- Orders list -->
+                <TableView fx:id="ordersTable" prefHeight="220">
+                    <columns>
+                        <TableColumn fx:id="idCol"     text="Order #"    prefWidth="120"/>
+                        <TableColumn fx:id="itemsCol"  text="Items"      prefWidth="80"/>
+                        <TableColumn fx:id="totalCol"  text="Total (RM)" prefWidth="120"/>
+                        <TableColumn fx:id="dateCol"   text="Placed"     prefWidth="180"/>
+                        <TableColumn fx:id="payCol"    text="Payment"    prefWidth="110"/>
+                        <TableColumn fx:id="shipCol"   text="Shipping"   prefWidth="110"/>
+                    </columns>
+                </TableView>
+
+                <Label text="Order Details" style="-fx-font-weight:bold;"/>
+
+                <!-- Selected order lines -->
+                <TableView fx:id="linesTable" prefHeight="180">
+                    <columns>
+                        <TableColumn fx:id="lineNameCol"  text="Product"    prefWidth="320"/>
+                        <TableColumn fx:id="lineQtyCol"   text="Qty"        prefWidth="80"/>
+                        <TableColumn fx:id="linePriceCol" text="Price (RM)" prefWidth="120"/>
+                        <TableColumn fx:id="lineTotalCol" text="Line Total" prefWidth="120"/>
+                    </columns>
+                </TableView>
+            </children>
+        </VBox>
+    </children>
+</AnchorPane>

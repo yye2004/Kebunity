@@ -41,7 +41,7 @@
                         <Label text="Payment:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
                         <Label fx:id="paymentLabel" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
-                        <Label text="Shipping:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                        <Label text="Shipping Address:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
                         <Label fx:id="shippingLabel" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
 
                         <Label text="Placed at:" GridPane.rowIndex="6" GridPane.columnIndex="0"/>

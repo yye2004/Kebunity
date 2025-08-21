@@ -2,10 +2,12 @@ package yinger.view
 
 import javafx.fxml.FXML
 import javafx.scene.control.Label
-import yinger.MainApp
-import yinger.model.OrderSummary
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+
+import yinger.model.OrderSummary
+import yinger.MainApp
+import yinger.util.UserDAO  // ← add this
 
 class OrderConfirmationController:
 
@@ -17,21 +19,27 @@ class OrderConfirmationController:
   @FXML private var shippingLabel:  Label = _
   @FXML private var createdAtLabel: Label = _
 
-  private val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+  private val dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
-  /** Called by MainApp right after loading this FXML. */
   def setOrderSummary(os: OrderSummary): Unit =
     orderIdLabel.setText(os.id.toString)
     customerLabel.setText(os.customerUsername)
     itemsLabel.setText(os.itemCount.toString)
     totalLabel.setText(f"${os.total}%.2f")
-    paymentLabel.setText(os.paymentMethod.getOrElse("-"))
-    shippingLabel.setText(os.shippingMethod.getOrElse("-"))
-    val localTime = os.createdAt.atZone(ZoneId.systemDefault()).toLocalDateTime
-    createdAtLabel.setText(localTime.format(fmt))
 
-  @FXML def handleBackToShop(): Unit =
-    MainApp.showProductOverview()
+    // payment: prefer summary value, otherwise user's saved method
+    val pay = os.paymentMethod
+      .orElse(UserDAO.getPaymentMethod(os.customerUsername))
+      .getOrElse("-")
+    paymentLabel.setText(pay)
 
-  @FXML def handleHome(): Unit =
-    MainApp.showWelcome()
+    // SHIPPING ADDRESS: pull from user profile
+    val addr = UserDAO.getShippingAddress(os.customerUsername).getOrElse("-")
+    shippingLabel.setText(addr)
+
+    val localTs = os.createdAt.atZone(ZoneId.systemDefault())
+    createdAtLabel.setText(dtf.format(localTs))
+
+  @FXML def handleBackToShop(): Unit = MainApp.showProductOverview()
+  @FXML def handleHome(): Unit       = MainApp.showWelcome()
+end OrderConfirmationController
