@@ -1,14 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<AnchorPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-            fx:controller="yinger.view.FarmerDashboardController" prefWidth="620" prefHeight="420">
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="yinger.view.FarmerDashboardController"
+            prefWidth="620" prefHeight="420">
     <children>
-        <VBox spacing="10" AnchorPane.topAnchor="10" AnchorPane.bottomAnchor="10" AnchorPane.leftAnchor="10" AnchorPane.rightAnchor="10">
+        <VBox spacing="10"
+              AnchorPane.topAnchor="10" AnchorPane.bottomAnchor="10"
+              AnchorPane.leftAnchor="10" AnchorPane.rightAnchor="10">
             <children>
+
+                <!-- in-window navbar -->
+                <fx:include source="NavBar.fxml"/>
+
                 <Label text="Farmer Dashboard" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
-                <Label text="Farm:"/>
-                <Label fx:id="farmerNameLabel" style="-fx-font-weight: bold;"/>
+
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <children>
+                        <Label text="Farm:"/>
+                        <Label fx:id="farmerNameLabel" style="-fx-font-weight: bold;"/>
+                    </children>
+                </HBox>
+
                 <TableView fx:id="myProductsTable" prefHeight="320">
                     <columns>
                         <TableColumn fx:id="nameCol"  text="Name"  prefWidth="260"/>
@@ -16,6 +31,7 @@
                         <TableColumn fx:id="stockCol" text="Stock" prefWidth="160"/>
                     </columns>
                 </TableView>
+
                 <HBox spacing="10" alignment="CENTER_RIGHT">
                     <children>
                         <Button text="New" onAction="#handleNew"/>
@@ -23,6 +39,7 @@
                         <Button text="Delete" onAction="#handleDelete"/>
                     </children>
                 </HBox>
+
             </children>
         </VBox>
     </children>

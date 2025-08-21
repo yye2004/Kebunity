@@ -13,6 +13,10 @@
               AnchorPane.topAnchor="16" AnchorPane.bottomAnchor="16"
               AnchorPane.leftAnchor="16" AnchorPane.rightAnchor="16">
             <children>
+
+                <!-- in-window navbar -->
+                <fx:include source="NavBar.fxml"/>
+
                 <Label text="Order Confirmed 🎉" style="-fx-font-size: 22px; -fx-font-weight: bold;"/>
                 <Label text="Thank you for your purchase. Your order details:"/>
 
@@ -51,6 +55,7 @@
                         <Button text="Home" onAction="#handleHome"/>
                     </children>
                 </HBox>
+
             </children>
             <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
         </VBox>
