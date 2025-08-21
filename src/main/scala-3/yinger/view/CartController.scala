@@ -10,7 +10,7 @@ import scalafx.beans.property.{StringProperty, IntegerProperty, DoubleProperty}
 
 import yinger.MainApp
 import yinger.model.{CartItem, OrderSummary}
-import yinger.util.{OrderDAO, ProductDAO}
+import yinger.util.{OrderDAO, ProductDAO, UserDAO}
 
 class CartController:
 
@@ -61,6 +61,7 @@ class CartController:
   end handleClear
 
   @FXML def handleCheckout(): Unit =
+    // 0) empty cart
     if MainApp.cart.all.isEmpty then
       new Alert(Alert.AlertType.Warning){
         title = "Empty Cart"
@@ -69,6 +70,34 @@ class CartController:
       }.showAndWait()
       return
 
+    // 1) must be logged in
+    val username = MainApp.currentUsername.getOrElse {
+      new Alert(Alert.AlertType.Warning){
+        title = "Login required"
+        headerText = "Please log in first."
+        contentText = "You must be signed in to place an order."
+      }.showAndWait()
+      MainApp.showLogin()
+      return
+    }
+
+    // 2) profile completeness (shipping address + payment method)
+    val hasShippingAddr = UserDAO.getShippingAddress(username).exists(_.trim.nonEmpty)
+    val paymentMethodOpt = UserDAO.getPaymentMethod(username).filter(_.trim.nonEmpty)
+    if !hasShippingAddr || paymentMethodOpt.isEmpty then
+      val missing =
+        (if !hasShippingAddr then "Shipping address" else "") +
+          (if !hasShippingAddr && paymentMethodOpt.isEmpty then " & " else "") +
+          (if paymentMethodOpt.isEmpty then "Payment method" else "")
+      new Alert(Alert.AlertType.Warning){
+        title = "Profile incomplete"
+        headerText = s"$missing required"
+        contentText = "Please set these in your Profile first."
+      }.showAndWait()
+      MainApp.showProfile()
+      return
+
+    // 3) confirm
     val confirm = new Alert(Alert.AlertType.Confirmation){
       title = "Confirm Checkout"
       headerText = "Proceed to checkout?"
@@ -77,22 +106,12 @@ class CartController:
 
     confirm match
       case Some(ButtonType.OK) =>
-        // must be logged in
-        val username = MainApp.currentUsername.getOrElse {
-          new Alert(Alert.AlertType.Warning){
-            title = "Login required"
-            headerText = "Please log in first."
-            contentText = "You must be signed in to place an order."
-          }.showAndWait()
-          return
-        }
-
         // capture items & totals BEFORE mutations
         val items       = MainApp.cart.all
         val totalBefore = items.map(ci => ci.product.price * ci.quantity).sum
         val countBefore = items.map(_.quantity).sum
 
-        // 1) reduce stock and refresh list
+        // reduce stock and refresh product list backing data
         items.foreach { ci =>
           val id       = ci.product.id
           val newStock = math.max(0, ci.product.stock - ci.quantity)
@@ -102,27 +121,27 @@ class CartController:
             MainApp.productData.update(tIdx, MainApp.productData(tIdx).copy(stock = newStock))
         }
 
-        // 2) persist order with the logged-in username
+        // persist order with saved payment/shipping
         val orderId = OrderDAO.createOrder(
           customerUsername = username,
           items            = items,
           total            = totalBefore,
-          paymentMethod    = None,
-          shippingMethod   = None
+          paymentMethod    = paymentMethodOpt,          // Some("...") from profile
+          shippingMethod   = Some("Delivery")           // or store the full address if you add a column
         )
 
-        // 3) clear cart and refresh
+        // clear cart and refresh
         items.map(_.product.id).foreach(MainApp.cart.remove)
         refreshView()
 
-        // 4) show confirmation page
+        // show confirmation page
         val summary = OrderSummary(
           id               = orderId,
           customerUsername = username,
           total            = totalBefore,
           itemCount        = countBefore,
-          paymentMethod    = None,
-          shippingMethod   = None,
+          paymentMethod    = paymentMethodOpt,
+          shippingMethod   = Some("Delivery"),
           createdAt        = Instant.now()
         )
         MainApp.showOrderConfirmation(summary)

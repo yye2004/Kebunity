@@ -33,6 +33,14 @@ trait Database:
       catch
         case NonFatal(_) => ()
 
+      try
+        sql"ALTER TABLE users ADD COLUMN shipping_address VARCHAR(512)".execute.apply()
+      catch case NonFatal(_) => ()
+
+      try
+        sql"ALTER TABLE users ADD COLUMN payment_method VARCHAR(128)".execute.apply()
+      catch case NonFatal(_) => ()
+
       // PRODUCTS
       try
         sql"""

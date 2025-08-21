@@ -32,3 +32,33 @@ object UserDAO extends Database:
     DB readOnly { implicit s =>
       sql"SELECT * FROM users".map(rowToUser).list.apply()
     }
+
+  // USERDAO.scala
+
+  def updatePassword(username: String, newPassword: String): Int =
+    DB localTx { implicit s =>
+      sql"UPDATE users SET password_hash = $newPassword WHERE username = $username".update.apply()
+    }
+
+  def getShippingAddress(username: String): Option[String] =
+    DB readOnly { implicit s =>
+      sql"SELECT shipping_address FROM users WHERE username = $username"
+        .map(_.stringOpt("shipping_address")).single.apply().flatten
+    }
+
+  def setShippingAddress(username: String, addr: String): Int =
+    DB localTx { implicit s =>
+      sql"UPDATE users SET shipping_address = $addr WHERE username = $username".update.apply()
+    }
+
+  def getPaymentMethod(username: String): Option[String] =
+    DB readOnly { implicit s =>
+      sql"SELECT payment_method FROM users WHERE username = $username"
+        .map(_.stringOpt("payment_method")).single.apply().flatten
+    }
+
+  def setPaymentMethod(username: String, method: String): Int =
+    DB localTx { implicit s =>
+      sql"UPDATE users SET payment_method = $method WHERE username = $username".update.apply()
+    }
+

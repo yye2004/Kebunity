@@ -6,7 +6,7 @@
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="yinger.view.CartController"
-            prefWidth="500" prefHeight="400">
+            prefWidth="500" prefHeight="420">
 
     <children>
         <VBox spacing="10"
@@ -15,18 +15,18 @@
             <padding>
                 <Insets top="10" right="10" bottom="10" left="10"/>
             </padding>
-            <children>
 
-                <!-- in-window navbar -->
-                <fx:include source="NavBar.fxml"/>
+            <children>
+                <!-- in-window navbar (use absolute dot-path) -->
+                <fx:include source="/yinger.view/NavBar.fxml"/>
 
                 <Label text="Shopping Cart" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
 
-                <TableView fx:id="cartTable">
+                <TableView fx:id="cartTable" prefHeight="280">
                     <columns>
-                        <TableColumn fx:id="nameColumn"  text="Product"/>
-                        <TableColumn fx:id="qtyColumn"   text="Quantity"/>
-                        <TableColumn fx:id="priceColumn" text="Price"/>
+                        <TableColumn fx:id="nameColumn"  text="Product"  prefWidth="240"/>
+                        <TableColumn fx:id="qtyColumn"   text="Quantity" prefWidth="120"/>
+                        <TableColumn fx:id="priceColumn" text="Price"    prefWidth="120"/>
                     </columns>
                 </TableView>
 
@@ -37,7 +37,7 @@
                     </children>
                 </HBox>
 
-                <HBox spacing="10">
+                <HBox spacing="10" alignment="CENTER_LEFT">
                     <children>
                         <Button text="← Back to Products" onAction="#handleBack"/>
                         <Region HBox.hgrow="ALWAYS"/>
@@ -45,7 +45,6 @@
                         <Button text="Proceed to Checkout" onAction="#handleCheckout" defaultButton="true"/>
                     </children>
                 </HBox>
-
             </children>
         </VBox>
     </children>

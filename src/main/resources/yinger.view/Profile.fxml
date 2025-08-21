@@ -1,33 +1,116 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.geometry.Insets?>
 
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="yinger.view.ProfileController"
-            prefWidth="520" prefHeight="260">
+            prefWidth="720" prefHeight="420">
+
     <children>
-        <VBox spacing="12" AnchorPane.topAnchor="16" AnchorPane.bottomAnchor="16"
-              AnchorPane.leftAnchor="16" AnchorPane.rightAnchor="16">
+        <VBox spacing="10"
+              AnchorPane.topAnchor="0.0" AnchorPane.leftAnchor="0.0"
+              AnchorPane.rightAnchor="0.0" AnchorPane.bottomAnchor="0.0">
+
             <children>
-                <fx:include source="NavBar.fxml"/>
-                <Label text="Profile" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
-                <GridPane hgap="12" vgap="8">
+                <!-- in-window navbar (absolute dot-path) -->
+                <fx:include source="/yinger.view/NavBar.fxml"/>
+
+                <!-- Header: who is logged in -->
+                <HBox spacing="12">
                     <children>
-                        <Label text="Username:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                        <Label fx:id="usernameLabel" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-                        <Label text="Role:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                        <Label fx:id="roleLabel" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-                        <Label text="Farm Name:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                        <Label fx:id="farmLabel" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                        <Label text="Profile" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="Username:"/>
+                        <Label fx:id="usernameLabel" style="-fx-font-weight: bold;"/>
+                        <Label text="Role:"/>
+                        <Label fx:id="roleLabel" style="-fx-font-weight: bold;"/>
+                        <Label text="Farm:"/>
+                        <Label fx:id="farmLabel" style="-fx-font-weight: bold;"/>
                     </children>
-                </GridPane>
-                <HBox alignment="CENTER_RIGHT">
-                    <children><Button text="Back" onAction="#handleBack"/></children>
                 </HBox>
+
+                <BorderPane>
+                    <!-- Define non-node objects here (NOT inside any children list) -->
+                    <fx:define>
+                        <ToggleGroup fx:id="navGroup"/>
+                    </fx:define>
+
+                    <!-- LEFT: navigation -->
+                    <left>
+                        <VBox spacing="8" prefWidth="220" BorderPane.alignment="CENTER_LEFT">
+                            <children>
+                                <Label text="Settings" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
+                                <ToggleButton fx:id="tabAccount"  text="Password"
+                                              toggleGroup="$navGroup" selected="true"
+                                              onAction="#showAccount"/>
+                                <ToggleButton fx:id="tabShipping" text="Shipping Address"
+                                              toggleGroup="$navGroup"
+                                              onAction="#showShipping"/>
+                                <ToggleButton fx:id="tabPayment"  text="Payment Method"
+                                              toggleGroup="$navGroup"
+                                              onAction="#showPayment"/>
+                            </children>
+                            <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                        </VBox>
+                    </left>
+
+                    <!-- CENTER: panes (shown/hidden by controller) -->
+                    <center>
+                        <StackPane BorderPane.alignment="CENTER">
+                            <!-- Account (password) pane -->
+                            <VBox fx:id="accountPane" spacing="10">
+                                <children>
+                                    <Label text="Change Password" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
+                                    <PasswordField fx:id="newPasswordField"     promptText="New password"/>
+                                    <PasswordField fx:id="confirmPasswordField" promptText="Confirm new password"/>
+                                    <HBox alignment="CENTER_RIGHT" spacing="10">
+                                        <children>
+                                            <Region HBox.hgrow="ALWAYS"/>
+                                            <Button text="Save" onAction="#handleSavePassword"/>
+                                        </children>
+                                    </HBox>
+                                </children>
+                                <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                            </VBox>
+
+                            <!-- Shipping pane -->
+                            <VBox fx:id="shippingPane" spacing="10" visible="false" managed="false">
+                                <children>
+                                    <Label text="Shipping Address" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
+                                    <TextArea fx:id="shippingTextArea" promptText="Enter your shipping address" prefRowCount="5"/>
+                                    <HBox alignment="CENTER_RIGHT" spacing="10">
+                                        <children>
+                                            <Region HBox.hgrow="ALWAYS"/>
+                                            <Button text="Save" onAction="#handleSaveShipping"/>
+                                        </children>
+                                    </HBox>
+                                </children>
+                                <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                            </VBox>
+
+                            <!-- Payment pane -->
+                            <VBox fx:id="paymentPane" spacing="10" visible="false" managed="false">
+                                <children>
+                                    <Label text="Payment Method" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
+                                    <ChoiceBox fx:id="paymentChoice"/>
+                                    <TextField fx:id="paymentNoteField" promptText="(optional) Note / masked card / e-wallet id"/>
+                                    <HBox alignment="CENTER_RIGHT" spacing="10">
+                                        <children>
+                                            <Region HBox.hgrow="ALWAYS"/>
+                                            <Button text="Save" onAction="#handleSavePayment"/>
+                                        </children>
+                                    </HBox>
+                                </children>
+                                <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+                            </VBox>
+                        </StackPane>
+                    </center>
+                </BorderPane>
             </children>
-            <padding><Insets top="8" right="8" bottom="8" left="8"/></padding>
+
+            <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
         </VBox>
     </children>
 </AnchorPane>

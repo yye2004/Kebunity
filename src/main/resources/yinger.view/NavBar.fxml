@@ -18,13 +18,14 @@
 
         <Separator/>
 
-        <MenuButton fx:id="profileMenu" text="Guest">
+        <SplitMenuButton fx:id="profileMenu" text="Guest" onAction="#handleProfile">
             <items>
                 <MenuItem text="Profile" onAction="#handleProfile"/>
                 <SeparatorMenuItem/>
                 <MenuItem fx:id="loginItem"  text="Sign In" onAction="#handleLogin"/>
                 <MenuItem fx:id="logoutItem" text="Logout"  onAction="#handleLogout"/>
             </items>
-        </MenuButton>
+        </SplitMenuButton>
+
     </items>
 </ToolBar>
