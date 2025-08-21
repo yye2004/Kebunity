@@ -62,8 +62,12 @@ object MainApp extends JFXApp3:
     stage = new PrimaryStage():
       title = "Kebunity (SDG2)"
       icons += new Image(getClass.getResource("/assets/logo.png").toExternalForm)
-      scene = new sfx.Scene():
+      scene = new sfx.Scene() {
         root = rootPane.get
+      }
+    stage.scene().getStylesheets.add(
+      getClass.getResource("/yinger.view/kebunity.css").toExternalForm
+    )
     // (optional icon) icons += new Image(getClass.getResource("/images/book.png").toExternalForm)
     showWelcome()
   end start

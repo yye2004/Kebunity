@@ -1,0 +1,306 @@
+/* =========================================================
+   Kebunity JavaFX Theme (light) — SDG2 green aesthetic
+   Place at: /theme/kebunity.css
+   ========================================================= */
+
+.root {
+    /* --- Looked-up palette (cascades to children) --- */
+    -color-bg:            #f6fbf7;
+    -color-surface:       #ffffff;
+    -color-text: #000000;
+    -color-muted: #6c7a6f;
+    -color-border:        #dfe8e1;
+    -color-accent: #147852;   /* primary SDG-green */
+    -color-accent-strong: #0f8a65;
+    -color-accent-soft: rgba(34, 163, 79, 0.08);
+    -color-danger:        #e45656;
+
+    /* JavaFX control colors (respect selection/focus) */
+    -fx-accent:             -color-accent;
+    -fx-focus-color:        derive(-color-accent, 30%);
+    -fx-faint-focus-color:  rgba(34,163,90,0.18);
+    -fx-text-background-color: -color-text;
+
+    -fx-font-family: "Inter", "Segoe UI", "Roboto", "SF Pro Text", Arial, sans-serif;
+    -fx-font-size: 13px;
+
+    /* Scene-ish background via root Region */
+    -fx-background-color: linear-gradient(to bottom, #fbfdfb, -color-bg);
+}
+
+/* =========================================================
+   Typographic helpers
+   (apply: node.getStyleClass.add("h1") / "h2" / "muted")
+   ========================================================= */
+.h1 { -fx-font-size: 22px; -fx-font-weight: 700; }
+.h2 { -fx-font-size: 16px; -fx-font-weight: 700; }
+.muted { -fx-text-fill: -color-muted; }
+
+/* =========================================================
+   Card container (wrap panes you want elevated)
+   ========================================================= */
+.card {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 14;
+    -fx-border-color: transparent, -color-border;
+    -fx-border-insets: 0, 1;
+    -fx-border-radius: 14, 13;
+    -fx-padding: 14;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 16, 0.2, 0, 6);
+}
+
+/* =========================================================
+   ToolBar (in-window NavBar)
+   ========================================================= */
+.tool-bar {
+    -fx-background-color:
+            linear-gradient(to bottom, #ffffff, #f2f7f3),
+            linear-gradient(to bottom, rgba(34,163,90,0.08), transparent);
+    -fx-background-insets: 0, 0 0 1 0;
+    -fx-padding: 8 12;
+    -fx-spacing: 8;
+    -fx-border-color: -color-border;
+    -fx-border-width: 0 0 1 0;
+}
+.tool-bar .button, .tool-bar .menu-button, .tool-bar .split-menu-button {
+    -fx-background-radius: 10;
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-text;
+    -fx-padding: 7 12;
+}
+.tool-bar .button:hover,
+.tool-bar .menu-button:hover,
+.tool-bar .split-menu-button:hover {
+    -fx-background-color: rgba(34,163,90,0.10);
+}
+.tool-bar .split-menu-button .arrow-button {
+    -fx-background-radius: 0 10 10 0;
+}
+.tool-bar .separator {
+    -fx-padding: 0 6;
+}
+
+/* =========================================================
+   Buttons
+   ========================================================= */
+.button {
+    -fx-background-color: linear-gradient(to bottom, #ffffff, #f8faf9);
+    -fx-border-color: -color-border;
+    -fx-border-radius: 30;
+    -fx-background-radius: 30;
+    -fx-text-fill: -color-text;
+    -fx-padding: 8 14;
+    -fx-cursor: hand;
+}
+.button:hover {
+    -fx-background-color: linear-gradient(to bottom, #ffffff, #f2f6f3);
+}
+.button:armed {
+    -fx-translate-y: 1;
+    -fx-opacity: 0.95;
+}
+
+/* Primary button (add styleClass "btn-primary") */
+.btn-primary {
+    -fx-background-color: linear-gradient(to bottom, -color-accent, -color-accent-strong);
+    -fx-text-fill: white;
+    -fx-border-color: transparent;
+}
+.btn-primary:hover {
+    -fx-background-color: linear-gradient(to bottom, derive(-color-accent,10%), -color-accent-strong);
+}
+
+/* Ghost/quiet button (styleClass "btn-ghost") */
+.btn-ghost {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -color-accent-strong;
+}
+.btn-ghost:hover {
+    -fx-background-color: -color-accent-soft;
+}
+
+/* Danger action (styleClass "btn-danger") */
+.btn-danger {
+    -fx-background-color: linear-gradient(to bottom, #f66a6a, #e45656);
+    -fx-text-fill: white;
+    -fx-border-color: transparent;
+}
+
+/* Pill shape helper */
+.pill { -fx-background-radius: 999; -fx-border-radius: 999; }
+
+/* =========================================================
+   Inputs (TextField / PasswordField / TextArea / ChoiceBox)
+   ========================================================= */
+.text-field, .password-field, .text-area, .choice-box, .combo-box-base {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-color: -color-border;
+    -fx-padding: 8 10;
+}
+.text-area .content {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 8;
+}
+.text-field:focused, .password-field:focused, .text-area:focused, .choice-box:focused, .combo-box-base:focused {
+    -fx-border-color: -color-accent;
+    -fx-effect: dropshadow(gaussian, rgba(34,163,90,0.25), 10, 0.25, 0, 0);
+}
+
+/* Labels inside forms */
+.label { -fx-text-fill: -color-text; }
+
+/* =========================================================
+   MenuBar (RootLayout menus)
+   ========================================================= */
+.menu-bar {
+    -fx-background-color:
+            linear-gradient(to bottom, #ffffff, #f4f8f5);
+    -fx-border-color: -color-border;
+    -fx-border-width: 0 0 1 0;
+}
+.menu-bar .menu:hover { -fx-background-color: rgba(34,163,90,0.08); }
+
+/* =========================================================
+   TableView (Products, Cart, OrderHistory)
+   ========================================================= */
+.table-view {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 12;
+    -fx-padding: 8;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 12;
+}
+.table-view:focused {
+    -fx-effect: dropshadow(gaussian, rgba(34,163,90,0.18), 12, 0.25, 0, 0);
+}
+
+.table-row-cell {
+    -fx-background-color: -fx-control-inner-background;
+    -fx-cell-size: 36px;
+}
+.table-row-cell:odd {
+    -fx-background-color: -fx-control-inner-background-alt;
+}
+.table-row-cell:hover {
+    -fx-background-color: rgba(34,163,90,0.05);
+}
+.table-row-cell:selected {
+    -fx-background-color: -color-accent;
+}
+.table-row-cell:selected .text {
+    -fx-fill: white;
+}
+
+/* Table header */
+.table-view .column-header-background {
+    -fx-background-color: linear-gradient(to bottom, #f8fbf9, #eef5f0);
+    -fx-background-radius: 10 10 0 0;
+    -fx-padding: 6 8;
+    -fx-border-color: -color-border;
+    -fx-border-width: 0 0 1 0;
+}
+.table-view .column-header .label {
+    -fx-text-fill: -color-muted;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-padding: 6 8 6 8;
+    -fx-text-alignment: LEFT;
+}
+
+/* Hints:
+   For numeric columns, set from code:
+   col.setStyle("-fx-alignment: CENTER-RIGHT;");  */
+
+/* =========================================================
+   TitledPane / Accordion (if used)
+   ========================================================= */
+.titled-pane > .title {
+    -fx-background-color: linear-gradient(to right, rgba(34,163,90,0.08), transparent);
+    -fx-padding: 8 10;
+    -fx-font-weight: 600;
+}
+.titled-pane > *.content {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-width: 0 1 1 1;
+    -fx-background-insets: 0;
+    -fx-padding: 10;
+}
+
+/* =========================================================
+   ToggleButtons (Profile left nav)
+   ========================================================= */
+.toggle-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-text;
+    -fx-border-color: transparent;
+    -fx-background-radius: 8;
+    -fx-padding: 8 10;
+}
+.toggle-button:hover {
+    -fx-background-color: rgba(34,163,90,0.08);
+}
+.toggle-button:selected {
+    -fx-background-color: -color-accent;
+    -fx-text-fill: white;
+}
+
+/* =========================================================
+   Dialogs (Alerts, custom dialog panes)
+   ========================================================= */
+.dialog-pane {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 14;
+    -fx-padding: 12 12 8 12;
+}
+.dialog-pane:header .header-panel {
+    -fx-background-color: linear-gradient(to right, rgba(34,163,90,0.10), transparent);
+    -fx-background-radius: 12 12 0 0;
+    -fx-padding: 10;
+}
+.dialog-pane .button {
+    -fx-background-radius: 10;
+}
+
+/* =========================================================
+   Order Confirmation emphasis
+   ========================================================= */
+.order-hero {
+    -fx-font-size: 22px;
+    -fx-font-weight: 800;
+}
+.order-total {
+    -fx-font-size: 16px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -color-accent-strong;
+}
+
+/* =========================================================
+   Optional: Dark variant — add styleClass "dark" to root
+   ========================================================= */
+.root.dark {
+    -color-bg:           #121613;
+    -color-surface:      #181d19;
+    -color-text:         #e6eee8;
+    -color-muted:        #aeb8b1;
+    -color-border:       #2a302c;
+    -color-accent: #147852;
+    -color-accent-strong: #0f8a7c;
+
+    -fx-background-color: linear-gradient(to bottom, #141814, -color-bg);
+}
+.root.dark .card,
+.root.dark .table-view,
+.root.dark .dialog-pane {
+    -fx-border-color: -color-border;
+}
+.root.dark .table-row-cell:hover { -fx-background-color: rgba(60,193,115,0.10); }
+.root.dark .table-view .column-header-background {
+    -fx-background-color: linear-gradient(to bottom, #1b211d, #151a16);
+    -fx-border-color: -color-border;
+}
