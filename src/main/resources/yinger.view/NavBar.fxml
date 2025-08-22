@@ -10,7 +10,7 @@
          xmlns:fx="http://javafx.com/fxml"
          fx:controller="yinger.view.NavBarController">
     <items>
-        <Button fx:id="homeBtn"      text="Home"      onAction="#handleHome"/>
+        
         <Button fx:id="shopBtn"      text="Shop"      onAction="#handleShop"/>
         <Button fx:id="dashboardBtn" text="Dashboard" onAction="#handleDashboard"/>
         <Button fx:id="cartBtn"      text="Cart"      onAction="#handleCart"/>

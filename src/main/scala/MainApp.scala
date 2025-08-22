@@ -35,6 +35,14 @@ object MainApp extends JFXApp3:
   var currentUsername: Option[String] = None
 
 
+  def showWelcome(): Unit =
+    val welcomeRes = getClass.getResource("/yinger.view/Welcome.fxml")
+    val loader = new FXMLLoader(welcomeRes)
+    loader.load()
+    val pane = Option(loader.getRoot[jfx.layout.AnchorPane])
+    rootPane.get.center = loader.getRoot[jfx.Parent]
+  end showWelcome
+  
   override def start(): Unit =
     // Seed minimal data (1 farmer + some products)
     Database.setupDB()
@@ -68,17 +76,10 @@ object MainApp extends JFXApp3:
     stage.scene().getStylesheets.add(
       getClass.getResource("/yinger.view/kebunity.css").toExternalForm
     )
-    // (optional icon) icons += new Image(getClass.getResource("/images/book.png").toExternalForm)
     showWelcome()
   end start
 
-  def showWelcome(): Unit =
-    val welcomeRes = getClass.getResource("/yinger.view/Welcome.fxml")
-    val loader = new FXMLLoader(welcomeRes)
-    loader.load()
-    val pane = Option(loader.getRoot[jfx.layout.AnchorPane])
-    rootPane.get.center = pane.get
-  end showWelcome
+
 
   def showProductOverview(): Unit =
     if (currentRole.isEmpty) {
@@ -103,8 +104,10 @@ object MainApp extends JFXApp3:
       initOwner(stage)
       initModality(scalafx.stage.Modality.ApplicationModal)
       title = "Edit Product"
+      icons += new Image(getClass.getResource("/assets/logo.png").toExternalForm)
       scene = new sfx.Scene():
         root = dlgRoot.get
+        stylesheets += getClass.getResource("/yinger.view/kebunity.css").toExternalForm
 
     ctrl.dialogStage = dlg
     ctrl.product = product
