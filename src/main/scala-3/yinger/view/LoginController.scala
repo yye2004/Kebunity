@@ -28,6 +28,11 @@ class LoginController:
         MainApp.currentUsername = Some(u)
         MainApp.currentRole     = Some(user.role)
         MainApp.refreshAccountMenu()
+        new Alert(Alert.AlertType.Information) {
+          title = "Successfully Login."
+          headerText = "Welcome Back."
+          contentText = "You have been successfully login."
+        }.showAndWait()
 
         user.role match
           case Role.Customer => MainApp.showProductOverview()

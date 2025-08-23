@@ -3,8 +3,8 @@ package yinger.view
 
 import javafx.fxml.FXML
 import javafx.scene.control.{Button, MenuButton, MenuItem}
-import javafx.scene.control.Alert
-import javafx.scene.control.Alert.AlertType
+
+import scalafx.scene.control.Alert
 import yinger.MainApp
 import yinger.model.Role
 
@@ -72,6 +72,11 @@ class NavBarController {
     MainApp.currentUsername = None
     MainApp.currentRole = None
     refresh()
+    new Alert(Alert.AlertType.Information) {
+      title = "Successfully Logout"
+      headerText = "You have been logged out."
+      contentText = "Byebye."
+    }.showAndWait()
     MainApp.showWelcome()
   }
 }
