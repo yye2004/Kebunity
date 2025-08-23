@@ -1,31 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.control.SplitMenuButton?>
+<?import javafx.scene.control.ToolBar?>
+<?import javafx.scene.layout.Pane?>
 
-<ToolBar xmlns="http://javafx.com/javafx"
-         xmlns:fx="http://javafx.com/fxml"
-         fx:controller="yinger.view.NavBarController">
+<ToolBar prefWidth="880.0" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="yinger.view.NavBarController">
     <items>
         
-        <Button fx:id="shopBtn"      text="Shop"      onAction="#handleShop"/>
-        <Button fx:id="dashboardBtn" text="Dashboard" onAction="#handleDashboard"/>
-        <Button fx:id="cartBtn"      text="Cart"      onAction="#handleCart"/>
-        <Button fx:id="ordersBtn" text="Orders" onAction="#handleOrderHistory"/>
-
-        <Separator/>
-
-        <SplitMenuButton fx:id="profileMenu" text="Guest" onAction="#handleProfile">
-            <items>
-                <MenuItem text="Profile" onAction="#handleProfile"/>
-                <SeparatorMenuItem/>
-                <MenuItem fx:id="loginItem"  text="Sign In" onAction="#handleLogin"/>
-                <MenuItem fx:id="logoutItem" text="Logout"  onAction="#handleLogout"/>
-            </items>
-        </SplitMenuButton>
+              <Button fx:id="shopBtn" onAction="#handleShop" text="Shop" />
+        <Button fx:id="dashboardBtn" onAction="#handleDashboard" text="Dashboard" />
+        <Button fx:id="cartBtn" onAction="#handleCart" text="Cart" />
+        <Button fx:id="ordersBtn" onAction="#handleOrderHistory" text="Orders" />
+      <Pane nodeOrientation="RIGHT_TO_LEFT" prefHeight="25.0" prefWidth="609.0">
+         <children>
+      
+                    <SplitMenuButton fx:id="profileMenu" alignment="CENTER_RIGHT" contentDisplay="RIGHT" layoutX="6.0" onAction="#handleProfile" text="Guest">
+                  <items>
+                      <MenuItem onAction="#handleProfile" text="Profile" />
+                      <SeparatorMenuItem />
+                      <MenuItem fx:id="loginItem" onAction="#handleLogin" text="Sign In" />
+                      <MenuItem fx:id="logoutItem" onAction="#handleLogout" text="Logout" />
+                  </items>
+              </SplitMenuButton>
+         </children>
+      </Pane>
 
     </items>
 </ToolBar>

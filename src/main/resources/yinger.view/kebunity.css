@@ -1,443 +1,739 @@
+/* =========================================================
+   MODERN KEBUNITY UI - ENHANCED VERSION
+   Ultra-modern design with animations, glassmorphism, and micro-interactions
+
+   NOTE: To exclude RootLayout MenuBar from styling, add styleClass="no-style"
+   to your RootLayout BorderPane in RootLayout.fxml
+   ========================================================= */
+
+/* Exclude elements with no-style class */
+.no-style {
+    -fx-background-color: derive(-fx-base, 0%);
+    -fx-background-image: null;
+}
+
+.no-style .menu-bar {
+    -fx-background-color: derive(-fx-base, 0%);
+    -fx-border-color: derive(-fx-base, -20%);
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 4 8;
+    -fx-effect: null;
+}
+
+.no-style .menu-bar .menu {
+    -fx-background-radius: 0;
+    -fx-padding: 4 8;
+    -fx-font-weight: normal;
+}
+
+.no-style .menu-bar .menu:hover {
+    -fx-background-color: derive(-fx-base, -10%);
+}
 
 .root {
-    /* --- Looked-up palette (cascades to children) --- */
+    /* Enhanced Color Palette */
     -color-bg:            #f6fbf7;
-    -color-surface:       #ffffff;
-    -color-text: #000000;
-    -color-muted: #6c7a6f;
-    -color-border:        #dfe8e1;
-    -color-accent: #147852;   /* primary SDG-green */
+    -color-surface:       rgba(255, 255, 255, 0.95);
+    -color-surface-glass: rgba(255, 255, 255, 0.15);
+    -color-text:          #1a1a1a;
+    -color-text-light:    #4a4a4a;
+    -color-muted:         #6c7a6f;
+    -color-border:        rgba(223, 232, 225, 0.6);
+    -color-accent:        #147852;
     -color-accent-strong: #0f8a65;
-    -color-accent-soft: rgba(34, 163, 79, 0.08);
-    -color-danger:        #e45656;
+    -color-accent-glow:   rgba(20, 120, 82, 0.3);
+    -color-danger:        #ff4757;
+    -color-success:       #2ed573;
+    -color-warning:       #ffa502;
+    -color-shadow:        rgba(0, 0, 0, 0.1);
+    -color-shadow-strong: rgba(0, 0, 0, 0.2);
 
-    /* JavaFX control colors (respect selection/focus) */
+    /* Advanced Gradients */
+    -gradient-primary:    linear-gradient(135deg, #147852 0%, #22a75a 100%);
+    -gradient-surface:    linear-gradient(145deg, rgba(255,255,255,0.98) 0%, rgba(248,252,249,0.95) 100%);
+    -gradient-glass:      linear-gradient(145deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.1) 100%);
+    -gradient-shine:      linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.3) 50%, transparent 70%);
+
+    /* Enhanced JavaFX Properties with Original Background */
     -fx-background-image: url("/assets/background.png");
     -fx-background-repeat: no-repeat;
     -fx-background-position: center center;
     -fx-background-size: cover;
-    -fx-accent:             -color-accent;
-    -fx-focus-color:        derive(-color-accent, 30%);
-    -fx-faint-focus-color:  rgba(34,163,90,0.18);
+    -fx-background-color: linear-gradient(to bottom, rgba(251,253,251,0.8), rgba(246,251,247,0.8)), -color-bg;
+    -fx-accent: -color-accent;
+    -fx-focus-color: -color-accent;
+    -fx-faint-focus-color: rgba(20, 120, 82, 0.2);
     -fx-text-background-color: -color-text;
-    -fx-font-family: "Inter", "Segoe UI", "Roboto", "SF Pro Text", Arial, sans-serif;
+    -fx-font-family: "Inter", "SF Pro Display", "Segoe UI Variable", "Roboto", sans-serif;
     -fx-font-size: 13px;
-
-    /* Scene-ish background via root Region */
-    -fx-background-color: linear-gradient(to bottom, #fbfdfb, -color-bg);
+    -fx-font-weight: 400;
 }
 
 /* =========================================================
-   Typographic helpers
-   (apply: node.getStyleClass.add("h1") / "h2" / "muted")
+   TYPOGRAPHY SYSTEM
    ========================================================= */
-.h1 { -fx-font-size: 22px; -fx-font-weight: 700; }
-.h2 { -fx-font-size: 16px; -fx-font-weight: 700; }
-.muted { -fx-text-fill: -color-muted; }
+.h1 {
+    -fx-font-size: 28px;
+    -fx-font-weight: 800;
+    -fx-text-fill: linear-gradient(135deg, -color-text 0%, -color-accent 100%);
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 2, 0.5, 0, 1);
+}
+
+.h2 {
+    -fx-font-size: 20px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -color-text;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 1, 0.3, 0, 0.5);
+}
+
+.h3 {
+    -fx-font-size: 16px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-text;
+}
+
+.body-large {
+    -fx-font-size: 15px;
+    -fx-font-weight: 400;
+    -fx-text-fill: -color-text;
+}
+
+.caption {
+    -fx-font-size: 12px;
+    -fx-font-weight: 500;
+    -fx-text-fill: -color-muted;
+}
+
+.muted {
+    -fx-text-fill: -color-muted;
+    -fx-opacity: 0.8;
+}
 
 /* =========================================================
-   Card container (wrap panes you want elevated)
+   GLASSMORPHISM CARD SYSTEM
    ========================================================= */
 .card {
-    -fx-background-color: -color-surface;
-    -fx-background-radius: 14;
-    -fx-border-color: transparent, -color-border;
-    -fx-border-insets: 0, 1;
-    -fx-border-radius: 14, 13;
-    -fx-padding: 14;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 16, 0.2, 0, 6);
+    -fx-background-color: -gradient-surface;
+    -fx-background-radius: 20;
+    -fx-border-color: rgba(255, 255, 255, 0.3);
+    -fx-border-width: 1;
+    -fx-border-radius: 20;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 20, 0.3, 0, 8);
+}
+
+.card:hover {
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 30, 0.4, 0, 12);
+    -fx-translate-y: -2;
+}
+
+.glass-card {
+    -fx-background-color: -gradient-glass;
+    -fx-background-radius: 24;
+    -fx-border-color: rgba(255, 255, 255, 0.2);
+    -fx-border-width: 1;
+    -fx-border-radius: 24;
+    -fx-padding: 24;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 25, 0.4, 0, 10);
+}
+
+.glass-card:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.2);
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 35, 0.5, 0, 15);
+}
+
+.floating-card {
+    -fx-background-color: -gradient-surface;
+    -fx-background-radius: 16;
+    -fx-border-color: rgba(255, 255, 255, 0.6);
+    -fx-border-width: 1;
+    -fx-border-radius: 16;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 15, 0.25, 0, 5);
 }
 
 /* =========================================================
-   ToolBar (in-window NavBar)
+   ADVANCED TOOLBAR
    ========================================================= */
 .tool-bar {
-    -fx-background-color:
-            linear-gradient(to bottom, #ffffff, #f2f7f3),
-            linear-gradient(to bottom, rgba(34,163,90,0.08), transparent);
-    -fx-background-insets: 0, 0 0 1 0;
-    -fx-padding: 8 12;
+    -fx-background-color: rgba(255, 255, 255, 0.9);
+    -fx-background-radius: 50 50 50 50;
+    -fx-padding: 12 16;
     -fx-spacing: 8;
-    -fx-border-color: -color-border;
+    -fx-border-color: rgba(255, 255, 255, 0.3);
     -fx-border-width: 0 0 1 0;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 15, 0.2, 0, 3);
+
+    /* Fix for navbar positioning - override parent padding */
+    -fx-translate-x: 0;
+    -fx-translate-y: 0;
 }
-.tool-bar .button, .tool-bar .menu-button, .tool-bar .split-menu-button {
-    -fx-background-radius: 10;
+
+/* Alternative: Full-width navbar that ignores parent padding */
+.navbar-fullwidth {
+    -fx-padding: 12 16;
+    -fx-margin: 0 0 0 0;
+}
+
+.tool-bar .button,
+.tool-bar .menu-button,
+.tool-bar .split-menu-button {
     -fx-background-color: transparent;
+    -fx-background-radius: 12;
     -fx-text-fill: -color-text;
-    -fx-padding: 7 12;
+    -fx-padding: 10 16;
+    -fx-font-weight: 500;
+    -fx-cursor: hand;
 }
+
 .tool-bar .button:hover,
 .tool-bar .menu-button:hover,
 .tool-bar .split-menu-button:hover {
-    -fx-background-color: rgba(34,163,90,0.10);
+    -fx-background-color: rgba(20, 120, 82, 0.1);
+    -fx-translate-y: -1;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0.2, 0, 2);
 }
-.tool-bar .split-menu-button .arrow-button {
-    -fx-background-radius: 0 10 10 0;
-}
-.tool-bar .separator {
-    -fx-padding: 0 6;
+
+.tool-bar .button:pressed,
+.tool-bar .menu-button:pressed,
+.tool-bar .split-menu-button:pressed {
+    -fx-translate-y: 0;
+    -fx-scale-x: 0.98;
+    -fx-scale-y: 0.98;
 }
 
 /* =========================================================
-   Buttons
+   NEXT-GEN BUTTONS
    ========================================================= */
 .button {
-    -fx-background-color: linear-gradient(to bottom, #ffffff, #f8faf9);
-    -fx-border-color: -color-border;
-    -fx-border-radius: 30;
-    -fx-background-radius: 30;
-    -fx-text-fill: -color-text;
-    -fx-padding: 8 14;
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-border-color: rgba(223, 232, 225, 0.8);
+    -fx-border-width: 1;
+    -fx-border-radius: 50;
+    -fx-background-radius: 50;
+    -fx-text-fill: black;   /* default text color */
+    -fx-padding: 12 20;
+    -fx-font-weight: 500;
     -fx-cursor: hand;
-}
-.button:hover {
-    -fx-background-color: linear-gradient(to bottom, #ffffff, #f2f6f3);
-}
-.button:armed {
-    -fx-translate-y: 1;
-    -fx-opacity: 0.95;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0.2, 0, 2);
 }
 
-/* Primary button (add styleClass "btn-primary") */
+.button:hover {
+    -fx-background-color: #222;   /* dark background */
+    -fx-text-fill: white;         /* switch font to white */
+    -fx-translate-y: -2;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 12, 0.3, 0, 4);
+}
+
+
+.button:pressed {
+    -fx-translate-y: 0;
+    -fx-scale-x: 0.96;
+    -fx-scale-y: 0.96;
+}
+
+/* Primary Button with Gradient */
 .btn-primary {
-    -fx-background-color: linear-gradient(to bottom, -color-accent, -color-accent-strong);
+    -fx-background-color: -gradient-primary;
     -fx-text-fill: white;
     -fx-border-color: transparent;
-}
-.btn-primary:hover {
-    -fx-background-color: linear-gradient(to bottom, derive(-color-accent,10%), -color-accent-strong);
+    -fx-font-weight: 600;
+    -fx-effect: dropshadow(gaussian, -color-accent-glow, 10, 0.4, 0, 3);
 }
 
-/* Ghost/quiet button (styleClass "btn-ghost") */
+.btn-primary:hover {
+    -fx-background-color: linear-gradient(135deg, #0f8a65 0%, #147852 100%);
+    -fx-effect: dropshadow(gaussian, -color-accent-glow, 15, 0.6, 0, 5);
+    -fx-translate-y: -3;
+}
+
+/* Ghost Button */
 .btn-ghost {
     -fx-background-color: transparent;
-    -fx-border-color: transparent;
+    -fx-border-color: -color-accent;
+    -fx-border-width: 1.5;
+    -fx-text-fill: -color-accent;
+    -fx-font-weight: 600;
+}
+
+.btn-ghost:hover {
+    -fx-background-color: rgba(20, 120, 82, 0.1);
+    -fx-border-color: -color-accent-strong;
     -fx-text-fill: -color-accent-strong;
 }
-.btn-ghost:hover {
-    -fx-background-color: -color-accent-soft;
-}
 
-/* Danger action (styleClass "btn-danger") */
+/* Danger Button */
 .btn-danger {
-    -fx-background-color: linear-gradient(to bottom, #f66a6a, #e45656);
+    -fx-background-color: linear-gradient(135deg, #ff4757 0%, #ff3742 100%);
     -fx-text-fill: white;
     -fx-border-color: transparent;
+    -fx-font-weight: 600;
+    -fx-effect: dropshadow(gaussian, rgba(255, 71, 87, 0.3), 10, 0.4, 0, 3);
 }
 
-/* Pill shape helper */
-.pill { -fx-background-radius: 999; -fx-border-radius: 999; }
+.btn-danger:hover {
+    -fx-background-color: linear-gradient(135deg, #ff3742 0%, #ff2837 100%);
+    -fx-effect: dropshadow(gaussian, rgba(255, 71, 87, 0.5), 15, 0.6, 0, 5);
+}
+
+/* Floating Action Button */
+.fab {
+    -fx-background-color: -gradient-primary;
+    -fx-background-radius: 28;
+    -fx-border-radius: 28;
+    -fx-min-width: 56;
+    -fx-min-height: 56;
+    -fx-max-width: 56;
+    -fx-max-height: 56;
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-font-weight: 600;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 15, 0.4, 0, 5);
+}
+
+.fab:hover {
+    -fx-scale-x: 1.1;
+    -fx-scale-y: 1.1;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 20, 0.5, 0, 8);
+}
 
 /* =========================================================
-   Inputs (TextField / PasswordField / TextArea / ChoiceBox)
+   PREMIUM INPUT FIELDS
    ========================================================= */
-.text-field, .password-field, .text-area, .choice-box, .combo-box-base {
-    -fx-background-color: -color-surface;
-    -fx-background-radius: 8;
-    -fx-border-radius: 8;
-    -fx-border-color: -color-border;
-    -fx-padding: 8 10;
+.text-field,
+.password-field,
+.text-area,
+.choice-box,
+.combo-box-base {
+    -fx-background-color: rgba(255, 255, 255, 0.9);
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-color: rgba(223, 232, 225, 0.8);
+    -fx-border-width: 1;
+    -fx-padding: 12 16;
+    -fx-font-size: 14px;
+    -fx-prompt-text-fill: -color-muted;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 5, 0.2, 0, 1);
 }
-.text-area .content {
-    -fx-background-color: -color-surface;
-    -fx-background-radius: 8;
-}
-.text-field:focused, .password-field:focused, .text-area:focused, .choice-box:focused, .combo-box-base:focused {
+
+.text-field:focused,
+.password-field:focused,
+.text-area:focused,
+.choice-box:focused,
+.combo-box-base:focused {
     -fx-border-color: -color-accent;
-    -fx-effect: dropshadow(gaussian, rgba(34,163,90,0.25), 10, 0.25, 0, 0);
+    -fx-border-width: 2;
+    -fx-background-color: rgba(255, 255, 255, 1.0);
+    -fx-effect: dropshadow(gaussian, -color-accent-glow, 12, 0.4, 0, 2);
 }
 
-/* Labels inside forms */
-.label { -fx-text-fill: -color-text; }
-
-/* =========================================================
-   MenuBar (RootLayout menus)
-   ========================================================= */
-.menu-bar {
-    -fx-background-color:
-            linear-gradient(to bottom, #ffffff, #f4f8f5);
-    -fx-border-color: -color-border;
-    -fx-border-width: 0 0 1 0;
+.text-field:hover:focused,
+.password-field:hover:focused,
+.text-area:hover:focused,
+.choice-box:hover:focused,
+.combo-box-base:hover:focused {
+    -fx-effect: dropshadow(gaussian, -color-accent-glow, 15, 0.5, 0, 3);
 }
-.menu-bar .menu:hover { -fx-background-color: rgba(34,163,90,0.08); }
+
+/* Special Input Variants */
+.search-field {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-padding: 12 20;
+    -fx-font-size: 15px;
+    -fx-prompt-text-fill: rgba(108, 122, 111, 0.7);
+}
+
+.search-field:focused {
+    -fx-background-color: white;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 15, 0.3, 0, 5);
+}
 
 /* =========================================================
-   TableView (Products, Cart, OrderHistory)
+   ULTRA-MODERN TABLE VIEW
    ========================================================= */
 .table-view {
-    -fx-background-color: -color-surface;
-    -fx-background-radius: 12;
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-background-radius: 16;
+    -fx-border-color: rgba(255, 255, 255, 0.3);
+    -fx-border-width: 1;
+    -fx-border-radius: 16;
     -fx-padding: 8;
-    -fx-border-color: -color-border;
-    -fx-border-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 20, 0.3, 0, 6);
 }
+
 .table-view:focused {
-    -fx-effect: dropshadow(gaussian, rgba(34,163,90,0.18), 12, 0.25, 0, 0);
+    -fx-effect: dropshadow(gaussian, -color-accent-glow, 20, 0.4, 0, 8);
 }
 
 .table-row-cell {
-    -fx-background-color: -fx-control-inner-background;
-    -fx-cell-size: 36px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-padding: 8 12;
+    -fx-cell-size: 48;
 }
+
 .table-row-cell:odd {
-    -fx-background-color: -fx-control-inner-background-alt;
+    -fx-background-color: rgba(248, 252, 249, 0.5);
+    -fx-background-radius: 8;
 }
+
 .table-row-cell:hover {
-    -fx-background-color: rgba(34,163,90,0.05);
+    -fx-background-color: rgba(20, 120, 82, 0.15);
+    -fx-background-radius: 8;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0.3, 0, 2);
 }
+
 .table-row-cell:selected {
-    -fx-background-color: -color-accent;
+    -fx-background-color: rgba(20, 120, 82, 0.25) !important;
+    -fx-background-radius: 8;
+    -fx-effect: dropshadow(gaussian, rgba(20, 120, 82, 0.15), 8, 0.4, 0, 2);
+    -fx-border-color: rgba(20, 120, 82, 0.4);
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
 }
+
 .table-row-cell:selected .text {
-    -fx-fill: white;
+    -fx-fill: #0d5a3c !important;
+    -fx-font-weight: 700 !important;
 }
 
-/* Table header */
+.table-row-cell:selected:hover {
+    -fx-background-color: rgba(20, 120, 82, 0.35) !important;
+    -fx-effect: dropshadow(gaussian, rgba(20, 120, 82, 0.25), 10, 0.5, 0, 3);
+    -fx-border-color: rgba(20, 120, 82, 0.6);
+}
+
+.table-row-cell:selected:hover .text {
+    -fx-fill: #0a4d32 !important;
+    -fx-font-weight: 800 !important;
+}
+
+/* Ensure selection persists even when table loses focus */
+.table-view:focused .table-row-cell:selected,
+.table-view .table-row-cell:selected {
+    -fx-background-color: rgba(20, 120, 82, 0.25) !important;
+    -fx-border-color: rgba(20, 120, 82, 0.4) !important;
+}
+
+.table-view:focused .table-row-cell:selected .text,
+.table-view .table-row-cell:selected .text {
+    -fx-fill: #0d5a3c !important;
+    -fx-font-weight: 700 !important;
+}
+
+/* Modern Table Headers */
 .table-view .column-header-background {
-    -fx-background-color: linear-gradient(to bottom, #f8fbf9, #eef5f0);
-    -fx-background-radius: 10 10 0 0;
-    -fx-padding: 6 8;
-    -fx-border-color: -color-border;
+    -fx-background-color: rgba(248, 252, 249, 0.9);
+    -fx-background-radius: 12 12 0 0;
+    -fx-border-color: rgba(223, 232, 225, 0.5);
     -fx-border-width: 0 0 1 0;
+    -fx-padding: 8 12;
 }
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-padding: 12 16;
+}
+
 .table-view .column-header .label {
-    -fx-text-fill: -color-muted;
+    -fx-text-fill: -color-text;
     -fx-font-weight: 600;
-    -fx-font-size: 12px;
-    -fx-padding: 6 8 6 8;
-    -fx-text-alignment: LEFT;
+    -fx-font-size: 13px;
+    -fx-opacity: 0.8;
 }
 
-/* Hints:
-   For numeric columns, set from code:
-   col.setStyle("-fx-alignment: CENTER-RIGHT;");  */
-
 /* =========================================================
-   TitledPane / Accordion (if used)
+   PRODUCT CARD MASTERPIECE
    ========================================================= */
-.titled-pane > .title {
-    -fx-background-color: linear-gradient(to right, rgba(34,163,90,0.08), transparent);
-    -fx-padding: 8 10;
-    -fx-font-weight: 600;
+.product-card {
+    -fx-background-color: -gradient-surface;
+    -fx-background-radius: 18;
+    -fx-border-color: rgba(255, 255, 255, 0.4);
+    -fx-border-width: 1;
+    -fx-border-radius: 18;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 15, 0.25, 0, 4);
+    -fx-alignment: TOP_CENTER;
+    -fx-cursor: hand;
 }
-.titled-pane > *.content {
-    -fx-background-color: -color-surface;
-    -fx-border-color: -color-border;
-    -fx-border-width: 0 1 1 1;
-    -fx-background-insets: 0;
-    -fx-padding: 10;
+
+.product-card:hover {
+    -fx-background-color: rgba(255, 255, 255, 1.0);
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 25, 0.4, 0, 8);
+    -fx-translate-y: -4;
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.02;
+}
+
+.product-image {
+    -fx-background-color: linear-gradient(135deg, #f0f9f2 0%, #e8f5ea 100%);
+    -fx-background-radius: 14;
+    -fx-border-color: rgba(20, 120, 82, 0.1);
+    -fx-border-width: 1;
+    -fx-border-radius: 14;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 8, 0.2, 0, 2);
+}
+
+.product-name {
+    -fx-font-weight: 700;
+    -fx-font-size: 15px;
+    -fx-text-fill: -color-text;
+}
+
+.product-description {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-muted;
+    -fx-wrap-text: true;
+}
+
+.price {
+    -fx-font-size: 16px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-accent-strong;
+}
+
+/* Status Badges */
+.badge {
+    -fx-background-color: rgba(20, 120, 82, 0.15);
+    -fx-text-fill: -color-accent-strong;
+    -fx-font-size: 11px;
+    -fx-font-weight: 600;
+    -fx-padding: 4 12;
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-border-color: rgba(20, 120, 82, 0.2);
+    -fx-border-width: 1;
+}
+
+.badge.success {
+    -fx-background-color: rgba(46, 213, 115, 0.15);
+    -fx-text-fill: #2ed573;
+    -fx-border-color: rgba(46, 213, 115, 0.3);
+}
+
+.badge.warning {
+    -fx-background-color: rgba(255, 165, 2, 0.15);
+    -fx-text-fill: #ffa502;
+    -fx-border-color: rgba(255, 165, 2, 0.3);
+}
+
+.badge.danger {
+    -fx-background-color: rgba(255, 71, 87, 0.15);
+    -fx-text-fill: #ff4757;
+    -fx-border-color: rgba(255, 71, 87, 0.3);
 }
 
 /* =========================================================
-   ToggleButtons (Profile left nav)
+   NAVIGATION ENHANCEMENTS
+   ========================================================= */
+.menu-bar {
+    -fx-background-color: rgba(255, 255, 255, 0.95);
+    -fx-border-color: rgba(255, 255, 255, 0.3);
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 8 16;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 10, 0.2, 0, 2);
+}
+
+.menu-bar .menu {
+    -fx-background-radius: 8;
+    -fx-padding: 8 12;
+    -fx-font-weight: 500;
+}
+
+.menu-bar .menu:hover {
+    -fx-background-color: rgba(20, 120, 82, 0.1);
+}
+
+.menu-bar .menu:showing {
+    -fx-background-color: rgba(20, 120, 82, 0.15);
+}
+
+/* =========================================================
+   TOGGLE BUTTONS (Profile Navigation)
    ========================================================= */
 .toggle-button {
     -fx-background-color: transparent;
     -fx-text-fill: -color-text;
     -fx-border-color: transparent;
-    -fx-background-radius: 8;
-    -fx-padding: 8 10;
+    -fx-background-radius: 12;
+    -fx-padding: 12 16;
+    -fx-font-weight: 500;
+    -fx-cursor: hand;
 }
+
 .toggle-button:hover {
-    -fx-background-color: rgba(34,163,90,0.08);
+    -fx-background-color: rgba(20, 120, 82, 0.1);
+    -fx-translate-x: 2;
 }
+
 .toggle-button:selected {
-    -fx-background-color: -color-accent;
+    -fx-background-color: rgba(20, 120, 82, 0.2);
     -fx-text-fill: white;
+    -fx-font-weight: 600;
+    -fx-effect: dropshadow(gaussian, -color-accent-glow, 8, 0.4, 0, 2);
 }
 
 /* =========================================================
-   Dialogs (Alerts, custom dialog panes)
+   DIALOG ENHANCEMENTS
    ========================================================= */
 .dialog-pane {
-    -fx-background-color: -color-surface;
-    -fx-background-radius: 14;
-    -fx-border-color: -color-border;
-    -fx-border-radius: 14;
-    -fx-padding: 12 12 8 12;
+    -fx-background-color: -gradient-surface;
+    -fx-background-radius: 20;
+    -fx-border-color: rgba(255, 255, 255, 0.4);
+    -fx-border-width: 1;
+    -fx-border-radius: 20;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 30, 0.5, 0, 10);
 }
-.dialog-pane:header .header-panel {
-    -fx-background-color: linear-gradient(to right, rgba(34,163,90,0.10), transparent);
-    -fx-background-radius: 12 12 0 0;
-    -fx-padding: 10;
-}
-.dialog-pane .button {
-    -fx-background-radius: 10;
+
+.dialog-pane .header-panel {
+    -fx-background-color: rgba(20, 120, 82, 0.1);
+    -fx-background-radius: 16 16 0 0;
+    -fx-padding: 16 20;
+    -fx-border-color: rgba(20, 120, 82, 0.2);
+    -fx-border-width: 0 0 1 0;
 }
 
 /* =========================================================
-   Order Confirmation emphasis
+   SCROLL BAR STYLING
    ========================================================= */
-.order-hero {
-    -fx-font-size: 22px;
-    -fx-font-weight: 800;
+.scroll-bar {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
 }
-.order-total {
-    -fx-font-size: 16px;
-    -fx-font-weight: 700;
-    -fx-text-fill: -color-accent-strong;
+
+.scroll-bar:horizontal .track,
+.scroll-bar:vertical .track {
+    -fx-background-color: rgba(223, 232, 225, 0.3);
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar:horizontal .thumb,
+.scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(20, 120, 82, 0.4);
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar:horizontal .thumb:hover,
+.scroll-bar:vertical .thumb:hover {
+    -fx-background-color: rgba(20, 120, 82, 0.6);
+}
+
+.scroll-bar:horizontal .thumb:pressed,
+.scroll-bar:vertical .thumb:pressed {
+    -fx-background-color: -color-accent;
 }
 
 /* =========================================================
-   Optional: Dark variant — add styleClass "dark" to root
+   SPECIAL EFFECTS & ANIMATIONS
+   ========================================================= */
+.shimmer {
+    -fx-background-color: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255,255,255,0.4) 50%,
+    transparent 100%);
+}
+
+.pulse {
+    -fx-effect: dropshadow(gaussian, -color-accent-glow, 15, 0.6, 0, 0);
+}
+
+.glow {
+    -fx-effect: dropshadow(gaussian, -color-accent-glow, 20, 0.8, 0, 0);
+}
+
+/* Floating Animation Keyframes (for future CSS animations support) */
+.floating {
+    -fx-translate-y: -2;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 20, 0.4, 0, 8);
+}
+
+/* =========================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================= */
+.compact {
+    -fx-padding: 8;
+    -fx-spacing: 8;
+}
+
+.comfortable {
+    -fx-padding: 16;
+    -fx-spacing: 12;
+}
+
+.spacious {
+    -fx-padding: 24;
+    -fx-spacing: 16;
+}
+
+/* =========================================================
+   DARK THEME ENHANCEMENTS
    ========================================================= */
 .root.dark {
-    -color-bg:           #121613;
-    -color-surface:      #181d19;
-    -color-text:         #e6eee8;
-    -color-muted:        #aeb8b1;
-    -color-border:       #2a302c;
-    -color-accent: #147852;
-    -color-accent-strong: #0f8a7c;
+    -color-bg: linear-gradient(135deg, #0a0f0c 0%, #121613 100%);
+    -color-surface: rgba(24, 29, 25, 0.95);
+    -color-surface-glass: rgba(255, 255, 255, 0.05);
+    -color-text: #e6eee8;
+    -color-text-light: #b8c4bb;
+    -color-muted: #8a968d;
+    -color-border: rgba(42, 48, 44, 0.8);
+    -color-shadow: rgba(0, 0, 0, 0.3);
+    -color-shadow-strong: rgba(0, 0, 0, 0.5);
 
-    -fx-background-color: linear-gradient(to bottom, #141814, -color-bg);
-}
-.root.dark .card,
-.root.dark .table-view,
-.root.dark .dialog-pane {
-    -fx-border-color: -color-border;
-}
-.root.dark .table-row-cell:hover { -fx-background-color: rgba(60,193,115,0.10); }
-.root.dark .table-view .column-header-background {
-    -fx-background-color: linear-gradient(to bottom, #1b211d, #151a16);
-    -fx-border-color: -color-border;
+    -gradient-surface: linear-gradient(145deg, rgba(24,29,25,0.98) 0%, rgba(18,22,19,0.95) 100%);
+    -gradient-glass: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
 }
 
-/* === Catalog grid =================================================== */
-.catalog {
-    -fx-background-color: transparent;
+.root.dark .card {
+    -fx-border-color: rgba(255, 255, 255, 0.1);
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 25, 0.4, 0, 8);
 }
 
-.catalog .search-bar {
-    -fx-spacing: 8;
-    -fx-padding: 8 10;
+.root.dark .product-card {
+    -fx-border-color: rgba(255, 255, 255, 0.08);
 }
 
-.catalog .search-bar .text-field {
-    -fx-pref-width: 320;
+.root.dark .product-card:hover {
+    -fx-background-color: rgba(42, 48, 44, 0.8);
+    -fx-border-color: rgba(255, 255, 255, 0.15);
 }
 
-/* container inside the ScrollPane */
-.catalog-grid {
-    -fx-hgap: 14;
-    -fx-vgap: 14;
-    -fx-padding: 8;
-}
+/* =========================================================
+   UTILITY CLASSES
+   ========================================================= */
+.text-center { -fx-text-alignment: center; }
+.text-left { -fx-text-alignment: left; }
+.text-right { -fx-text-alignment: right; }
 
-/* === Product card =================================================== */
-.product-card {
-    -fx-padding: 10;
-    -fx-background-insets: 0;
-    -fx-background-color: -color-surface;
-    -fx-background-radius: 12;
-    -fx-border-color: -color-border;
-    -fx-border-radius: 12;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 12, 0.2, 0, 4);
-    -fx-alignment: TOP_CENTER;
-}
+.bold { -fx-font-weight: 700; }
+.semibold { -fx-font-weight: 600; }
+.medium { -fx-font-weight: 500; }
+.regular { -fx-font-weight: 400; }
+.light { -fx-font-weight: 300; }
 
-.product-card:hover {
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.14), 16, 0.25, 0, 6);
-}
+.opacity-high { -fx-opacity: 0.9; }
+.opacity-medium { -fx-opacity: 0.7; }
+.opacity-low { -fx-opacity: 0.5; }
 
-.product-image {
-    -fx-background-color: #eef5f0;
-    -fx-background-radius: 10;
-}
+.no-padding { -fx-padding: 0; }
+.small-padding { -fx-padding: 8; }
+.medium-padding { -fx-padding: 16; }
+.large-padding { -fx-padding: 24; }
 
-.product-name {
-    -fx-font-weight: 700;
-    -fx-font-size: 13.5px;
-}
+.no-spacing { -fx-spacing: 0; }
+.small-spacing { -fx-spacing: 8; }
+.medium-spacing { -fx-spacing: 16; }
+.large-spacing { -fx-spacing: 24; }
 
-.price {
-    -fx-font-size: 14px;
-    -fx-font-weight: 700;
-    -fx-text-fill: -color-accent-strong;
-}
+/* Success, warning, error states */
+.success { -fx-text-fill: -color-success; }
+.warning { -fx-text-fill: -color-warning; }
+.error { -fx-text-fill: -color-danger; }
 
-/* little stock/status pill */
-.badge {
-    -fx-background-color: rgba(34,163,90,0.12);
-    -fx-text-fill: -color-accent-strong;
-    -fx-font-size: 11px;
-    -fx-font-weight: 600;
-    -fx-padding: 3 8;
-    -fx-background-radius: 999;
-    -fx-border-radius: 999;
-}
-
-.badge.danger {
-    -fx-background-color: rgba(228,86,86,0.12);
-    -fx-text-fill: #d43d3d;
-}
-
-/* === Catalog grid =================================================== */
-.catalog {
-    -fx-background-color: transparent;
-}
-
-.catalog .search-bar {
-    -fx-spacing: 8;
-    -fx-padding: 8 10;
-}
-
-.catalog .search-bar .text-field {
-    -fx-pref-width: 320;
-}
-
-/* container inside the ScrollPane */
-.catalog-grid {
-    -fx-hgap: 14;
-    -fx-vgap: 14;
-    -fx-padding: 8;
-}
-
-/* === Product card =================================================== */
-.product-card {
-    -fx-padding: 10;
-    -fx-background-insets: 0;
-    -fx-background-color: -color-surface;
-    -fx-background-radius: 12;
-    -fx-border-color: -color-border;
-    -fx-border-radius: 12;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 12, 0.2, 0, 4);
-    -fx-alignment: TOP_CENTER;
-}
-
-.product-card:hover {
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.14), 16, 0.25, 0, 6);
-}
-
-.product-image {
-    -fx-background-color: #eef5f0;
-    -fx-background-radius: 10;
-}
-
-.product-name {
-    -fx-font-weight: 700;
-    -fx-font-size: 13.5px;
-}
-
-.price {
-    -fx-font-size: 14px;
-    -fx-font-weight: 700;
-    -fx-text-fill: -color-accent-strong;
-}
-
-/* little stock/status pill */
-.badge {
-    -fx-background-color: rgba(34,163,90,0.12);
-    -fx-text-fill: -color-accent-strong;
-    -fx-font-size: 11px;
-    -fx-font-weight: 600;
-    -fx-padding: 3 8;
-    -fx-background-radius: 999;
-    -fx-border-radius: 999;
-}
-
-.badge.danger {
-    -fx-background-color: rgba(228,86,86,0.12);
-    -fx-text-fill: #d43d3d;
-}
+.success-bg { -fx-background-color: rgba(46, 213, 115, 0.1); }
+.warning-bg { -fx-background-color: rgba(255, 165, 2, 0.1); }
+.error-bg { -fx-background-color: rgba(255, 71, 87, 0.1); }

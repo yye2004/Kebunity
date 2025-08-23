@@ -24,6 +24,13 @@
                     </items>
                 </Menu>
 
+                <Menu text="Sounds">
+                    <items>
+                        <!-- The text will be updated to 'Unmute' when currently muted -->
+                        <MenuItem fx:id="muteItem" text="Mute" onAction="#handleToggleMute"/>
+                    </items>
+                </Menu>
+
                 <Menu text="Help">
                     <items>
                         <MenuItem text="About" onAction="#handleAbout"/>

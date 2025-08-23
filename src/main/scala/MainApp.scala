@@ -8,6 +8,7 @@ import scalafx.scene as sfx
 import javafx.scene as jfx
 import scalafx.collections.ObservableBuffer
 import scalafx.scene.image.Image
+import javafx.scene.media.{Media, MediaPlayer}
 import yinger.model.{Farmer, Product, Role, Cart, OrderSummary, User}
 import yinger.util.{Database, Validation,ProductDAO, UserDAO}
 import yinger.view.ProductEditDialogController
@@ -42,7 +43,33 @@ object MainApp extends JFXApp3:
     val pane = Option(loader.getRoot[jfx.layout.AnchorPane])
     rootPane.get.center = loader.getRoot[jfx.Parent]
   end showWelcome
-  
+
+  private var bgmPlayer: MediaPlayer = _
+  private def startBgm(): Unit = {
+    // Find the resource on classpath (works from IDE and packaged JAR)
+    val url =
+      Option(getClass.getResource("/assets/bgm.m4a"))
+        .orElse(Option(getClass.getClassLoader.getResource("assets/bgm.m4a")))
+        .orNull
+
+    if (url == null) {
+      System.err.println("BGM not found on classpath at /assets/bgm.m4a")
+      return
+    }
+
+
+    val media = new Media(url.toExternalForm)
+
+    bgmPlayer = new MediaPlayer(media)
+    bgmPlayer.setCycleCount(MediaPlayer.INDEFINITE) // loop forever
+    bgmPlayer.setMute(false)
+    bgmPlayer.setVolume(0.3) // set high first; you can lower later
+    bgmPlayer.play()
+
+  }
+
+
+
   override def start(): Unit =
     // Seed minimal data (1 farmer + some products)
     Database.setupDB()
@@ -73,6 +100,7 @@ object MainApp extends JFXApp3:
       scene = new sfx.Scene() {
         root = rootPane.get
       }
+      startBgm()
     stage.scene().getStylesheets.add(
       getClass.getResource("/yinger.view/kebunity.css").toExternalForm
     )
@@ -191,3 +219,17 @@ object MainApp extends JFXApp3:
     l.load()
     rootPane.get.center = l.getRoot[javafx.scene.layout.AnchorPane]
   }
+
+  override def stopApp(): Unit = {
+    if (bgmPlayer != null) {
+      bgmPlayer.stop()
+      bgmPlayer.dispose()
+      bgmPlayer = null
+    }
+  }
+
+  def toggleMute(): Unit =
+    if (bgmPlayer != null) bgmPlayer.setMute(!bgmPlayer.isMute)
+
+  def isMuted: Boolean =
+    bgmPlayer != null && bgmPlayer.isMute
