@@ -157,15 +157,14 @@
 }
 
 .btn-primary {
-    -fx-background-color: -gradient-primary;
+    -fx-background-color: linear-gradient(to bottom right, #147852 0%, #0f8a65 100%);
     -fx-text-fill: white;
     -fx-border-color: transparent;
     -fx-font-weight: 600;
-    -fx-effect: dropshadow(gaussian, -color-accent-glow, 10, 0.4, 0, 3);
 }
 
 .btn-primary:hover {
-    -fx-background-color: linear-gradient(135deg, #0f8a65 0%, #147852 100%);
+    -fx-background-color: linear-gradient(to bottom right, #0f8a65 0%, #147852 100%);
     -fx-effect: dropshadow(gaussian, -color-accent-glow, 15, 0.6, 0, 5);
     -fx-translate-y: -3;
 }
@@ -185,7 +184,7 @@
 }
 
 .btn-danger {
-    -fx-background-color: linear-gradient(135deg, #ff4757 0%, #ff3742 100%);
+    -fx-background-color: linear-gradient(to bottom right, #ff4757 0%, #ff3742 100%);
     -fx-text-fill: white;
     -fx-border-color: transparent;
     -fx-font-weight: 600;
@@ -193,12 +192,12 @@
 }
 
 .btn-danger:hover {
-    -fx-background-color: linear-gradient(135deg, #ff3742 0%, #ff2837 100%);
+    -fx-background-color: linear-gradient(to bottom right, #ff3742 0%, #ff2837 100%);
     -fx-effect: dropshadow(gaussian, rgba(255, 71, 87, 0.5), 15, 0.6, 0, 5);
 }
 
 .fab {
-    -fx-background-color: -gradient-primary;
+    -fx-background-color: linear-gradient(to bottom right, #147852 0%, #0f8a65 100%);
     -fx-background-radius: 28;
     -fx-border-radius: 28;
     -fx-min-width: 56;
@@ -362,7 +361,7 @@
 }
 
 .product-image {
-    -fx-background-color: linear-gradient(135deg, #f0f9f2 0%, #e8f5ea 100%);
+    -fx-background-color: linear-gradient(to bottom right, #f0f9f2 0%, #e8f5ea 100%);
     -fx-background-radius: 14;
     -fx-border-color: rgba(20, 120, 82, 0.1);
     -fx-border-width: 1;
@@ -507,35 +506,6 @@
 .scroll-bar:horizontal .thumb:pressed,
 .scroll-bar:vertical .thumb:pressed {
     -fx-background-color: -color-accent;
-}
-
-.root.dark {
-    -color-bg: linear-gradient(135deg, #0a0f0c 0%, #121613 100%);
-    -color-surface: rgba(24, 29, 25, 0.95);
-    -color-surface-glass: rgba(255, 255, 255, 0.05);
-    -color-text: #e6eee8;
-    -color-text-light: #b8c4bb;
-    -color-muted: #8a968d;
-    -color-border: rgba(42, 48, 44, 0.8);
-    -color-shadow: rgba(0, 0, 0, 0.3);
-    -color-shadow-strong: rgba(0, 0, 0, 0.5);
-
-    -gradient-surface: linear-gradient(145deg, rgba(24,29,25,0.98) 0%, rgba(18,22,19,0.95) 100%);
-    -gradient-glass: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
-}
-
-.root.dark .card {
-    -fx-border-color: rgba(255, 255, 255, 0.1);
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 25, 0.4, 0, 8);
-}
-
-.root.dark .product-card {
-    -fx-border-color: rgba(255, 255, 255, 0.08);
-}
-
-.root.dark .product-card:hover {
-    -fx-background-color: rgba(42, 48, 44, 0.8);
-    -fx-border-color: rgba(255, 255, 255, 0.15);
 }
 
 .success {
