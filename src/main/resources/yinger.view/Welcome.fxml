@@ -11,10 +11,9 @@
 <StackPane fx:id="root" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="yinger.view.WelcomeController">
 
     <children>
-        <!-- Background video (controller will attach a looping MediaPlayer) -->
+        <!-- Background video  -->
         <MediaView fx:id="bgVideo" mouseTransparent="true" StackPane.alignment="CENTER" />
 
-        <!-- Your original layout on top of the video -->
         <AnchorPane prefHeight="600" prefWidth="900">
             <children>
                 <VBox alignment="BOTTOM_CENTER" spacing="20.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">

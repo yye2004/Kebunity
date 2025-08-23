@@ -42,11 +42,10 @@
                     </children>
                 </HBox>
 
-                <!-- Simple stats row -->
+                <!-- stats row -->
                 <HBox spacing="12" alignment="CENTER_LEFT">
                     <children>
 
-                        <!-- Monthly sales (dummy) -->
                         <LineChart fx:id="salesChart" title="Sales (Last 6 Months)" prefHeight="260" HBox.hgrow="ALWAYS">
                             <xAxis>
                                 <CategoryAxis label="Month"/>
@@ -56,7 +55,6 @@
                             </yAxis>
                         </LineChart>
 
-                        <!-- Top products share (dummy) -->
                         <PieChart fx:id="topPie" title="Top Products" prefWidth="320" prefHeight="260"/>
                     </children>
                 </HBox>

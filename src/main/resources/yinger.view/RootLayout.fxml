@@ -88,7 +88,6 @@
         </MenuBar>
     </top>
 
-    <!-- Your pages get swapped into center by MainApp.showXxx() -->
     <center>
         <AnchorPane />
     </center>
