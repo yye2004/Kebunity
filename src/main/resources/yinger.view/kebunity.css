@@ -550,3 +550,45 @@
     -fx-background-color: rgba(255, 71, 87, 0.1);
 }
 
+/* =========================================================
+   ABOUT PAGE ENHANCEMENTS
+   ========================================================= */
+.about-text {
+    -fx-background-color: rgba(248, 252, 249, 0.8);
+    -fx-background-radius: 12;
+    -fx-border-color: rgba(20, 120, 82, 0.1);
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-padding: 16;
+    -fx-font-size: 14px;
+    -fx-text-fill: -color-text-light;
+    -fx-line-spacing: 2px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.03), 5, 0.2, 0, 1);
+}
+
+.about-text .content {
+    -fx-background-color: transparent;
+    -fx-background-radius: 12;
+}
+
+.about-text:focused {
+    -fx-border-color: rgba(20, 120, 82, 0.2);
+    -fx-effect: dropshadow(gaussian, rgba(20, 120, 82, 0.1), 8, 0.3, 0, 2);
+}
+
+.stat-card {
+    -fx-background-color: rgba(255, 255, 255, 0.9);
+    -fx-background-radius: 12;
+    -fx-border-color: rgba(20, 120, 82, 0.15);
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-padding: 12 16;
+    -fx-min-width: 80;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 8, 0.2, 0, 2);
+}
+
+.stat-card:hover {
+    -fx-background-color: rgba(255, 255, 255, 1.0);
+    -fx-translate-y: -2;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 12, 0.3, 0, 4);
+}

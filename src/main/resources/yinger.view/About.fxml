@@ -7,28 +7,58 @@
             xmlns:fx="http://javafx.com/fxml"
             prefWidth="600" prefHeight="360">
     <children>
-        <VBox spacing="12"
-              AnchorPane.topAnchor="16" AnchorPane.bottomAnchor="16"
-              AnchorPane.leftAnchor="16" AnchorPane.rightAnchor="16">
+        <VBox spacing="24" styleClass="card"
+              AnchorPane.topAnchor="20" AnchorPane.bottomAnchor="20"
+              AnchorPane.leftAnchor="20" AnchorPane.rightAnchor="20">
             <children>
-                <Label text="About Kebunity"
-                       style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
-                <TextArea editable="false" wrapText="true">
-                    
-                        <text>
-                            Kebunity is a platform that unites smallholder farmers and customers
-                            to directly source organic foods. Aligned with UN SDG 2 (Zero Hunger),
-                            Kebunity improves access to affordable, nutritious food while increasing
-                            farmers’ income through fair pricing and fewer intermediaries. It supports
-                            resilient local food systems, reduces post-harvest loss via clear stock
-                            visibility and direct orders, and builds trust with simple, role-based
-                            features for Customers and Farmers.
-                        </text>
+                <VBox spacing="8" alignment="CENTER">
+                    <children>
+                        <Label text="About Kebunity" styleClass="h1"/>
+                        <Label text="Connecting Farmers • Nourishing Communities • Building Sustainability"
+                               styleClass="muted, caption"/>
+                    </children>
+                </VBox>
 
+                <TextArea editable="false" wrapText="true" styleClass="about-text">
+                    <text>
+                        Kebunity is a platform that unites smallholder farmers and customers
+                        to directly source organic foods. Aligned with UN SDG 2 (Zero Hunger),
+                        Kebunity improves access to affordable, nutritious food while increasing
+                        farmers' income through fair pricing and fewer intermediaries. It supports
+                        resilient local food systems, reduces post-harvest loss via clear stock
+                        visibility and direct orders, and builds trust with simple, role-based
+                        features for Customers and Farmers.
+                    </text>
                 </TextArea>
+
+                <HBox spacing="16" alignment="CENTER">
+                    <children>
+                        <VBox spacing="4" alignment="CENTER" styleClass="stat-card">
+                            <children>
+                                <Label text="🌱" style="-fx-font-size: 28px;"/>
+                                <Label text="Organic" styleClass="caption, bold"/>
+                                <Label text="Focus" styleClass="caption, muted"/>
+                            </children>
+                        </VBox>
+                        <VBox spacing="4" alignment="CENTER" styleClass="stat-card">
+                            <children>
+                                <Label text="🤝" style="-fx-font-size: 28px;"/>
+                                <Label text="Direct" styleClass="caption, bold"/>
+                                <Label text="Trade" styleClass="caption, muted"/>
+                            </children>
+                        </VBox>
+                        <VBox spacing="4" alignment="CENTER" styleClass="stat-card">
+                            <children>
+                                <Label text="🎯" style="-fx-font-size: 28px;"/>
+                                <Label text="SDG 2" styleClass="caption, bold"/>
+                                <Label text="Aligned" styleClass="caption, muted"/>
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
             </children>
             <padding>
-                <Insets top="8" right="8" bottom="8" left="8"/>
+                <Insets top="20" right="20" bottom="20" left="20"/>
             </padding>
         </VBox>
     </children>

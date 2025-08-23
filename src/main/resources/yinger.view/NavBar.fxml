@@ -10,10 +10,10 @@
 <ToolBar prefWidth="880.0" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="yinger.view.NavBarController">
     <items>
 
-              <Button fx:id="shopBtn" onAction="#handleShop" prefWidth="80.0" text="Shop" />
-        <Button fx:id="dashboardBtn" onAction="#handleDashboard" prefWidth="80.0" text="Dashboard" />
-        <Button fx:id="cartBtn" onAction="#handleCart" prefWidth="80.0" text="Cart" />
-        <Button fx:id="ordersBtn" onAction="#handleOrderHistory" prefWidth="80.0" text="Orders" />
+              <Button fx:id="shopBtn" minWidth="80.0" onAction="#handleShop" text="Shop" />
+        <Button fx:id="dashboardBtn" minWidth="80.0" onAction="#handleDashboard" text="Dashboard" />
+        <Button fx:id="cartBtn" minWidth="80.0" onAction="#handleCart" text="Cart" />
+        <Button fx:id="ordersBtn" minWidth="80.0" onAction="#handleOrderHistory" text="Orders" />
       <Pane nodeOrientation="RIGHT_TO_LEFT" prefHeight="25.0" prefWidth="530.0">
          <children>
 
