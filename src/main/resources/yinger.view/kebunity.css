@@ -98,6 +98,9 @@
     -fx-translate-y: 0;
 }
 
+/* ============================
+   TOOLBAR BUTTON STYLES
+   ============================ */
 .tool-bar .button,
 .tool-bar .menu-button,
 .tool-bar .split-menu-button {
@@ -109,6 +112,7 @@
     -fx-cursor: hand;
 }
 
+/* Hover effect */
 .tool-bar .button:hover,
 .tool-bar .menu-button:hover,
 .tool-bar .split-menu-button:hover {
@@ -117,10 +121,7 @@
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0.2, 0, 2);
 }
 
-.tool-bar:showing{
-    -fx-background-color: rgba(20, 120, 82, 0.1);
-}
-
+/* Pressed effect */
 .tool-bar .button:pressed,
 .tool-bar .menu-button:pressed,
 .tool-bar .split-menu-button:pressed {
@@ -128,6 +129,22 @@
     -fx-scale-x: 0.98;
     -fx-scale-y: 0.98;
     -fx-background-color: rgba(20, 120, 82, 0.1);
+}
+
+/* When SplitMenuButton menu is showing */
+.tool-bar .split-menu-button:showing {
+    -fx-background-color: rgba(20, 120, 82, 0.2);
+}
+
+/* --- SplitMenuButton internal parts --- */
+.tool-bar .split-menu-button .label {
+    -fx-text-fill: -color-text;   /* text color matches other buttons */
+}
+
+.tool-bar .split-menu-button .arrow-button {
+    -fx-background-color: transparent; /* remove default grey */
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
 }
 
 .button {

@@ -65,6 +65,7 @@ object MainApp extends JFXApp3:
       ProductDAO.upsert(Product("P1002", "Brown Rice", "Unpolished long-grain", 8.90, 45, f))
       ProductDAO.upsert(Product("P1003", "Organic Eco Brown Rice", "Unpolished brown long-grain", 10.90, 100, f))
     }
+    yinger.util.OrderDAO.seedDemoOrdersForFarmer("farmer1", minRows = 24)
 
     productData.clear()
     productData ++= ProductDAO.all()

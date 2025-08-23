@@ -10,6 +10,7 @@ import java.time.format.DateTimeFormatter
 import java.time.ZoneId
 import yinger.MainApp
 import yinger.model.OrderSummary
+import yinger.model.Role
 import yinger.util.OrderDAO
 
 case class OrderLineView(name: String, quantity: Int, price: Double, lineTotal: Double)
@@ -60,13 +61,15 @@ class OrderHistoryController {
   }
 
   private def loadOrders(): Unit = {
-    val u = MainApp.currentUsername.getOrElse {
-      // if not logged in, redirect to login
-      MainApp.showLogin(); return
-    }
-    val data = ObservableBuffer.from(OrderDAO.summariesForUser(u))
+    val u = MainApp.currentUsername.getOrElse { MainApp.showLogin(); return }
+    val data =
+      MainApp.currentRole match
+        case Some(Role.Farmer)   => scalafx.collections.ObservableBuffer.from(OrderDAO.summariesForFarmer(u))
+        case _ /* customers */   => scalafx.collections.ObservableBuffer.from(OrderDAO.summariesForUser(u))
+
     ordersTable.setItems(data)
     if (data.nonEmpty) ordersTable.getSelectionModel.select(0)
+    else linesTable.setItems(scalafx.collections.ObservableBuffer.empty)
   }
 
   private def loadLines(orderId: Long): Unit = {
