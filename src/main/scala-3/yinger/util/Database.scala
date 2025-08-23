@@ -3,6 +3,7 @@ package yinger.util
 import scalikejdbc.*
 import scala.util.control.NonFatal
 
+// database setup + schema
 trait Database:
 
   private val derbyDriver = "org.apache.derby.jdbc.EmbeddedDriver"
@@ -15,12 +16,12 @@ trait Database:
   // default implicit session
   given AutoSession = AutoSession
 
-  /** Create tables if missing (idempotent) */
+  // create tables if not exist
   def setupDB(): Unit =
     using(DB(ConnectionPool.borrow())) { implicit db =>
       implicit val s: DBSession = AutoSession
 
-      // USERS
+      // USERS table
       try
         sql"""
           CREATE TABLE users (
@@ -30,18 +31,17 @@ trait Database:
             farm_name       VARCHAR(256)
           )
         """.execute.apply()
-      catch
-        case NonFatal(_) => ()
+      catch case NonFatal(_) => ()
 
+      // add extra cols if missing
       try
         sql"ALTER TABLE users ADD COLUMN shipping_address VARCHAR(512)".execute.apply()
       catch case NonFatal(_) => ()
-
       try
         sql"ALTER TABLE users ADD COLUMN payment_method VARCHAR(128)".execute.apply()
       catch case NonFatal(_) => ()
 
-      // PRODUCTS
+      // PRODUCTS table
       try
         sql"""
           CREATE TABLE products (
@@ -57,7 +57,7 @@ trait Database:
       catch
         case NonFatal(_) => ()
 
-      // ORDERS
+      // ORDERS table
       try
         sql"""
           CREATE TABLE orders (
@@ -70,10 +70,9 @@ trait Database:
             CONSTRAINT fk_cust FOREIGN KEY (customer_username) REFERENCES users(username)
           )
         """.execute.apply()
-      catch
-        case NonFatal(_) => ()
+      catch case NonFatal(_) => ()
 
-      // ORDER ITEMS
+      // ORDER ITEMS table
       try
         sql"""
           CREATE TABLE order_items (
@@ -108,4 +107,5 @@ trait Database:
     }
 end Database
 
+// single instance
 object Database extends Database

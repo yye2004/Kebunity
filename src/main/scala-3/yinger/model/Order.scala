@@ -2,7 +2,7 @@ package yinger.model
 
 import java.time.Instant
 
-/** Minimal summary used by the confirmation screen. */
+// order summary for confirmation page
 final case class OrderSummary(
                                id: Long,
                                customerUsername: String,

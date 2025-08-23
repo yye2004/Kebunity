@@ -2,6 +2,7 @@ package yinger.model
 
 import scalafx.beans.property.{StringProperty, ObjectProperty, DoubleProperty, IntegerProperty}
 
+
 case class Product(
   id: String,
   name: String,
@@ -10,7 +11,7 @@ case class Product(
   stock: Int,
   farmer: Farmer
 ) {
-  // JavaFX/ScalaFX properties for table binding (mirrors your Person.scala style)
+  //fx props for table binding
   val idProp          = StringProperty(id)
   val nameProp        = StringProperty(name)
   val descProp        = StringProperty(description)

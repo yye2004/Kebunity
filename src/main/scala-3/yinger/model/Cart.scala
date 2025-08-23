@@ -1,25 +1,26 @@
 package yinger.model
 
-// Generic Cart implemented via an internal typeclass, so no extra files are needed.
-
+// cart item hold product + qty
 final case class CartItem[T](product: T, quantity: Int)
 
 object Cart:
 
-  /** Typeclass that tells Cart how to get an id and a price for T. */
+  // typeclass to get id + price from any type
   trait PriceOf[T]:
     def id(t: T): String
     def price(t: T): Double
 
   object PriceOf:
-    /** Default instance for Product so existing code works with Cart[Product]. */
+    // default for product
     given productPriceOf: PriceOf[Product] with
       def id(p: Product): String    = p.id
       def price(p: Product): Double = p.price
 
+  // generic cart
   class Cart[T](using P: Cart.PriceOf[T]):
     private var items: List[CartItem[T]] = Nil
 
+    // add product
     def add(product: T, qty: Int): Unit =
       val pid = P.id(product)
       val existing = items.find(ci => P.id(ci.product) == pid)
@@ -32,21 +33,25 @@ object Cart:
         case None =>
           items :+ CartItem(product, qty)
 
+    // remove product
     def remove(productId: String): Unit =
       items = items.filterNot(ci => P.id(ci.product) == productId)
 
+    // update qty
     def update(productId: String, qty: Int): Unit =
       items = items.map(i =>
         if P.id(i.product) == productId then i.copy(quantity = qty)
         else i
       )
 
+    // calc total price
     def total: Double =
       items.map(i => P.price(i.product) * i.quantity).sum
 
+    // get all items
     def all: List[CartItem[T]] = items
 
-    /** Rebind cart items to the latest instances by id. */
+    // refresh cart with latest product info
     def syncWith(latest: Iterable[T]): Unit =
       items = items.flatMap { ci =>
         latest.find(x => P.id(x) == P.id(ci.product))
