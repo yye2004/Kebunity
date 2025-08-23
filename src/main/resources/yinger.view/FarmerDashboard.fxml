@@ -2,6 +2,8 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
+<?import javafx.scene.chart.*?>
+
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="yinger.view.FarmerDashboardController"
@@ -37,6 +39,25 @@
                         <Button text="New" onAction="#handleNew"/>
                         <Button text="Edit" onAction="#handleEdit"/>
                         <Button text="Delete" onAction="#handleDelete"/>
+                    </children>
+                </HBox>
+
+                <!-- Simple stats row -->
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <children>
+
+                        <!-- Monthly sales (dummy) -->
+                        <LineChart fx:id="salesChart" title="Sales (Last 6 Months)" prefHeight="260" HBox.hgrow="ALWAYS">
+                            <xAxis>
+                                <CategoryAxis label="Month"/>
+                            </xAxis>
+                            <yAxis>
+                                <NumberAxis label="RM"/>
+                            </yAxis>
+                        </LineChart>
+
+                        <!-- Top products share (dummy) -->
+                        <PieChart fx:id="topPie" title="Top Products" prefWidth="320" prefHeight="260"/>
                     </children>
                 </HBox>
 
