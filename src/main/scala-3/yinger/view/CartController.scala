@@ -9,24 +9,24 @@ import scalafx.scene.control.{Alert, ButtonType}
 import scalafx.beans.property.{StringProperty, IntegerProperty, DoubleProperty}
 
 import yinger.MainApp
-import yinger.model.{CartItem, OrderSummary}
+import yinger.model.{CartItem, OrderSummary, Product}
 import yinger.util.{OrderDAO, ProductDAO, UserDAO}
 import javafx.util.Callback
 
 class CartController:
 
-  @FXML private var cartTable:       TableView[CartItem]                        = _
-  @FXML private var nameColumn:      TableColumn[CartItem, String]              = _
-  @FXML private var qtyColumn:       TableColumn[CartItem, java.lang.Integer]   = _
-  @FXML private var priceColumn:     TableColumn[CartItem, java.lang.Double]    = _
-  @FXML private var lineTotalColumn: TableColumn[CartItem, java.lang.Double]    = _
+  @FXML private var cartTable:       TableView[CartItem[Product]]                        = _
+  @FXML private var nameColumn:      TableColumn[CartItem[Product], String]              = _
+  @FXML private var qtyColumn:       TableColumn[CartItem[Product], java.lang.Integer]   = _
+  @FXML private var priceColumn:     TableColumn[CartItem[Product], java.lang.Double]    = _
+  @FXML private var lineTotalColumn: TableColumn[CartItem[Product], java.lang.Double]    = _
   @FXML private var totalLabel:      Label                                      = _
 
   /** Reusable money cell factory (RM 12.34). */
-  private val moneyCellFactory: Callback[TableColumn[CartItem, java.lang.Double], TableCell[CartItem, java.lang.Double]] =
-    new Callback[TableColumn[CartItem, java.lang.Double], TableCell[CartItem, java.lang.Double]] {
-      override def call(col: TableColumn[CartItem, java.lang.Double]): TableCell[CartItem, java.lang.Double] =
-        new TableCell[CartItem, java.lang.Double] {
+  private val moneyCellFactory: Callback[TableColumn[CartItem[Product], java.lang.Double], TableCell[CartItem[Product], java.lang.Double]] =
+    new Callback[TableColumn[CartItem[Product], java.lang.Double], TableCell[CartItem[Product], java.lang.Double]] {
+      override def call(col: TableColumn[CartItem[Product], java.lang.Double]): TableCell[CartItem[Product], java.lang.Double] =
+        new TableCell[CartItem[Product], java.lang.Double] {
           override def updateItem(v: java.lang.Double, empty: Boolean): Unit =
             super.updateItem(v, empty)
             setText(if empty || v == null then null else f"RM $v%.2f")
@@ -34,14 +34,14 @@ class CartController:
     }
 
   private def bindQtyEditor(): Unit =
-    qtyColumn.setCellFactory(_ => new TableCell[CartItem, java.lang.Integer] {
+    qtyColumn.setCellFactory(_ => new TableCell[CartItem[Product], java.lang.Integer] {
       private val spinner = new javafx.scene.control.Spinner[Int](1, 999, 1)
       override def updateItem(value: java.lang.Integer, empty: Boolean): Unit =
         super.updateItem(value, empty)
         if empty || getTableRow == null || getTableRow.getItem == null then
           setGraphic(null)
         else
-          val item = getTableRow.getItem.asInstanceOf[CartItem]
+          val item = getTableRow.getItem.asInstanceOf[CartItem[Product]]
           spinner.getValueFactory.setValue(item.quantity)
           spinner.valueProperty.addListener((_, _, v: Int) =>
             MainApp.cart.update(item.product.id, v)

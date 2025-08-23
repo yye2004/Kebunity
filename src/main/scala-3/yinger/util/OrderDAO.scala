@@ -3,7 +3,7 @@ package yinger.util
 import scalikejdbc._
 import java.time.Instant
 import java.sql.Timestamp
-import yinger.model.{CartItem, OrderSummary}
+import yinger.model.{CartItem, OrderSummary, Product}
 
 /** A single line in an order (joined with product name). */
 case class OrderLine(productName: String, quantity: Int, price: Double) {
@@ -15,7 +15,7 @@ object OrderDAO extends Database:
   /** Save order + items. Returns new order id. */
   def createOrder(
                    customerUsername: String,
-                   items: List[CartItem],
+                   items: List[CartItem[Product]],
                    total: Double,
                    paymentMethod: Option[String],
                    shippingMethod: Option[String]

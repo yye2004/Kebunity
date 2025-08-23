@@ -1,29 +1,54 @@
 package yinger.model
 
-case class CartItem(product: Product, quantity: Int)
+// Generic Cart implemented via an internal typeclass, so no extra files are needed.
 
-class Cart {
-  private var items: List[CartItem] = Nil
+final case class CartItem[T](product: T, quantity: Int)
 
-  def add(product: Product, qty: Int): Unit = {
-    val existing = items.find(_.product.id == product.id)
-    items = existing match
-      case Some(ci) => items.map(i => if i.product.id == product.id then i.copy(quantity = i.quantity + qty) else i)
-      case None     => items :+ CartItem(product, qty)
-  }
+object Cart:
 
-  def remove(productId: String): Unit =
-    items = items.filterNot(_.product.id == productId)
+  /** Typeclass that tells Cart how to get an id and a price for T. */
+  trait PriceOf[T]:
+    def id(t: T): String
+    def price(t: T): Double
 
-  def update(productId: String, qty: Int): Unit =
-    items = items.map(i => if i.product.id == productId then i.copy(quantity = qty) else i)
+  object PriceOf:
+    /** Default instance for Product so existing code works with Cart[Product]. */
+    given productPriceOf: PriceOf[Product] with
+      def id(p: Product): String    = p.id
+      def price(p: Product): Double = p.price
 
-  def total: Double = items.map(i => i.product.price * i.quantity).sum
+  class Cart[T](using P: Cart.PriceOf[T]):
+    private var items: List[CartItem[T]] = Nil
 
-  def all: List[CartItem] = items
-  //update cart items to point at the latest Product instances
-  def syncWith(latestProducts: Iterable[Product]): Unit =
-    items = items.flatMap { ci =>
-      latestProducts.find(_.id == ci.product.id).map(updated => ci.copy(product = updated))
-    }
-}
+    def add(product: T, qty: Int): Unit =
+      val pid = P.id(product)
+      val existing = items.find(ci => P.id(ci.product) == pid)
+      items = existing match
+        case Some(_) =>
+          items.map(i =>
+            if P.id(i.product) == pid then i.copy(quantity = i.quantity + qty)
+            else i
+          )
+        case None =>
+          items :+ CartItem(product, qty)
+
+    def remove(productId: String): Unit =
+      items = items.filterNot(ci => P.id(ci.product) == productId)
+
+    def update(productId: String, qty: Int): Unit =
+      items = items.map(i =>
+        if P.id(i.product) == productId then i.copy(quantity = qty)
+        else i
+      )
+
+    def total: Double =
+      items.map(i => P.price(i.product) * i.quantity).sum
+
+    def all: List[CartItem[T]] = items
+
+    /** Rebind cart items to the latest instances by id. */
+    def syncWith(latest: Iterable[T]): Unit =
+      items = items.flatMap { ci =>
+        latest.find(x => P.id(x) == P.id(ci.product))
+          .map(updated => ci.copy(product = updated))
+      }

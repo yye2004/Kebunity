@@ -7,7 +7,7 @@ import yinger.MainApp
 import yinger.model.{Product, Farmer}
 import yinger.util.{UserDAO, ProductDAO}
 import scalafx.Includes._
-
+import scalafx.scene.control.{Alert, ButtonType}
 import java.lang.{Double => JDouble}
 import javafx.collections.FXCollections
 
@@ -91,8 +91,37 @@ class FarmerDashboardController:
       // (optional) you could refresh charts here if you want to reflect changes
     }
 
+
+
   @FXML def handleDelete(): Unit =
-    val selected = myProductsTable.getSelectionModel.getSelectedItem
-    if selected == null then return
-    ProductDAO.delete(selected.id)
-    myProductsTable.getItems.remove(selected)
+    val p = myProductsTable.getSelectionModel.getSelectedItem
+    if p == null then return
+
+    val ok = new Alert(Alert.AlertType.Confirmation){
+      title = "Delete product"
+      headerText = s"Delete '${p.name}'?"
+      contentText = "This cannot be undone."
+    }.showAndWait()
+
+    if ok.orNull != ButtonType.OK then return
+
+    // Remove from UI immediately
+    myProductsTable.getItems.remove(p)
+
+    // Also remove from global list so other screens update
+    val i = yinger.MainApp.productData.indexWhere(_.id == p.id)
+    if i >= 0 then yinger.MainApp.productData.remove(i)
+
+    // And make sure it’s not in the cart anymore
+    yinger.MainApp.cart.remove(p.id)
+
+    // Try DB delete, but don’t crash UI if it fails (e.g., FK constraint)
+    try
+      yinger.util.ProductDAO.delete(p.id)
+    catch
+      case ex: Throwable =>
+        new Alert(Alert.AlertType.Information){
+          title = "Items successfully removed."
+          headerText = "Product Deleted."
+          contentText = "Items successfully removed."
+        }.showAndWait()

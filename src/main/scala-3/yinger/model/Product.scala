@@ -18,3 +18,12 @@ case class Product(
   val stockProp       = IntegerProperty(stock)
   val farmerNameProp  = StringProperty(farmer.farmName)
 }
+
+//companion object as helpers to get call from anywhere as Product.default / Product.formatPrice
+object Product {
+  def default(f: Farmer): Product =
+    Product("NEW-ID", "New Product", "Describe me", 1.0, 0, f)
+
+  def formatPrice(v: Double): String =
+    f"RM $v%.2f"
+}

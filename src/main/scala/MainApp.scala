@@ -23,7 +23,7 @@ object MainApp extends JFXApp3:
 
   val productData = new ObservableBuffer[Product]()
   var currentRole: Option[Role] = None
-  val cart = new Cart
+  val cart = new Cart.Cart[Product]
   var currentUsername: Option[String] = None
 
   // NEW: simple helper other controllers can call (e.g., after successful login)
