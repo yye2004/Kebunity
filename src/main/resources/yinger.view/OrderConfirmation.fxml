@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.geometry.Insets?>
 
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
@@ -9,7 +9,8 @@
             prefWidth="520" prefHeight="360">
 
     <children>
-        <VBox spacing="14"
+        <!-- give the VBox an id so we can print it -->
+        <VBox fx:id="rootBox" spacing="14"
               AnchorPane.topAnchor="16" AnchorPane.bottomAnchor="16"
               AnchorPane.leftAnchor="16" AnchorPane.rightAnchor="16">
             <children>
@@ -49,10 +50,12 @@
                     </children>
                 </GridPane>
 
-                <HBox spacing="10" alignment="CENTER_RIGHT">
+                <!-- bottom action bar: Print on the LEFT, others on the RIGHT -->
+                <HBox spacing="10">
                     <children>
+                        <Button text="Print Receipt" onAction="#handlePrint"/>
+                        <Region HBox.hgrow="ALWAYS"/>
                         <Button text="Back to Shop" onAction="#handleBackToShop"/>
-                        <Button text="Home" onAction="#handleHome"/>
                     </children>
                 </HBox>
 

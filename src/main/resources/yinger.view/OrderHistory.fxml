@@ -23,10 +23,10 @@
                 <!-- Orders list -->
                 <TableView fx:id="ordersTable" prefHeight="220">
                     <columns>
-                        <TableColumn fx:id="idCol"     text="Order #"    prefWidth="120"/>
-                        <TableColumn fx:id="itemsCol"  text="Items"      prefWidth="80"/>
+                        <TableColumn fx:id="idCol"     text="Order No."    prefWidth="110"/>
+                        <TableColumn fx:id="itemsCol"  text="Items"      prefWidth="100"/>
                         <TableColumn fx:id="totalCol"  text="Total (RM)" prefWidth="120"/>
-                        <TableColumn fx:id="dateCol"   text="Placed"     prefWidth="180"/>
+                        <TableColumn fx:id="dateCol"   text="Placed"     prefWidth="170"/>
                         <TableColumn fx:id="payCol"    text="Payment"    prefWidth="110"/>
                         <TableColumn fx:id="shipCol"   text="Shipping"   prefWidth="110"/>
                     </columns>

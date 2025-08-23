@@ -27,6 +27,7 @@
                         <TableColumn fx:id="nameColumn"  text="Product"  prefWidth="240"/>
                         <TableColumn fx:id="qtyColumn"   text="Quantity" prefWidth="120"/>
                         <TableColumn fx:id="priceColumn" text="Price"    prefWidth="120"/>
+                        <TableColumn fx:id="lineTotalColumn" text="Line Total" prefWidth="120"/>
                     </columns>
                 </TableView>
 

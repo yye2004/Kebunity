@@ -4,7 +4,11 @@ import javafx.fxml.FXML
 import javafx.scene.control.Label
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-
+import javafx.print.PrinterJob
+import javafx.scene.layout.VBox
+import javafx.stage.Window
+import scalafx.scene.control.Alert
+import scalafx.scene.control.Alert.AlertType
 import yinger.model.OrderSummary
 import yinger.MainApp
 import yinger.util.UserDAO  // ← add this
@@ -18,6 +22,8 @@ class OrderConfirmationController:
   @FXML private var paymentLabel:   Label = _
   @FXML private var shippingLabel:  Label = _
   @FXML private var createdAtLabel: Label = _
+
+  @FXML private var rootBox: VBox = _
 
   private val dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
@@ -41,5 +47,21 @@ class OrderConfirmationController:
     createdAtLabel.setText(dtf.format(localTs))
 
   @FXML def handleBackToShop(): Unit = MainApp.showProductOverview()
-  @FXML def handleHome(): Unit       = MainApp.showWelcome()
+  
+  @FXML def handlePrint(): Unit =
+    try
+      val job = PrinterJob.createPrinterJob()
+      if job != null then
+        // show printer dialog (owned by app window if available)
+        val owner: Window = if MainApp.stage != null then MainApp.stage.delegate else null
+        if job.showPrintDialog(owner) then
+          val ok = job.printPage(rootBox)
+          if ok then job.endJob()
+    catch
+      case ex: Throwable =>
+        new Alert(AlertType.Error) {
+          title = "Print Error"
+          headerText = "Could not print the receipt"
+          contentText = String.valueOf(ex.getMessage)
+        }.showAndWait()
 end OrderConfirmationController

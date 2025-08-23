@@ -1,7 +1,7 @@
 package yinger.view
 
 import javafx.fxml.FXML
-import javafx.scene.control.{Label, TableColumn, TableView}
+import javafx.scene.control.{Label, TableColumn, TableView, TableCell}
 import java.time.Instant
 import scalafx.Includes._
 import scalafx.collections.ObservableBuffer
@@ -11,17 +11,30 @@ import scalafx.beans.property.{StringProperty, IntegerProperty, DoubleProperty}
 import yinger.MainApp
 import yinger.model.{CartItem, OrderSummary}
 import yinger.util.{OrderDAO, ProductDAO, UserDAO}
+import javafx.util.Callback
 
 class CartController:
 
-  @FXML private var cartTable:  TableView[CartItem]                      = _
-  @FXML private var nameColumn: TableColumn[CartItem, String]            = _
-  @FXML private var qtyColumn:  TableColumn[CartItem, java.lang.Integer] = _
-  @FXML private var priceColumn:TableColumn[CartItem, java.lang.Double]  = _
-  @FXML private var totalLabel: Label                                    = _
+  @FXML private var cartTable:       TableView[CartItem]                        = _
+  @FXML private var nameColumn:      TableColumn[CartItem, String]              = _
+  @FXML private var qtyColumn:       TableColumn[CartItem, java.lang.Integer]   = _
+  @FXML private var priceColumn:     TableColumn[CartItem, java.lang.Double]    = _
+  @FXML private var lineTotalColumn: TableColumn[CartItem, java.lang.Double]    = _
+  @FXML private var totalLabel:      Label                                      = _
+
+  /** Reusable money cell factory (RM 12.34). */
+  private val moneyCellFactory: Callback[TableColumn[CartItem, java.lang.Double], TableCell[CartItem, java.lang.Double]] =
+    new Callback[TableColumn[CartItem, java.lang.Double], TableCell[CartItem, java.lang.Double]] {
+      override def call(col: TableColumn[CartItem, java.lang.Double]): TableCell[CartItem, java.lang.Double] =
+        new TableCell[CartItem, java.lang.Double] {
+          override def updateItem(v: java.lang.Double, empty: Boolean): Unit =
+            super.updateItem(v, empty)
+            setText(if empty || v == null then null else f"RM $v%.2f")
+        }
+    }
 
   private def bindQtyEditor(): Unit =
-    qtyColumn.setCellFactory(_ => new javafx.scene.control.TableCell[CartItem, java.lang.Integer] {
+    qtyColumn.setCellFactory(_ => new TableCell[CartItem, java.lang.Integer] {
       private val spinner = new javafx.scene.control.Spinner[Int](1, 999, 1)
       override def updateItem(value: java.lang.Integer, empty: Boolean): Unit =
         super.updateItem(value, empty)
@@ -41,13 +54,29 @@ class CartController:
     nameColumn.setCellValueFactory (ci => StringProperty(ci.getValue.product.name).delegate)
     qtyColumn.setCellValueFactory  (ci => IntegerProperty(ci.getValue.quantity).asObject())
     priceColumn.setCellValueFactory(ci => DoubleProperty(ci.getValue.product.price).asObject())
+
+    // NEW: line total = price * quantity (only if column exists in FXML)
+    if lineTotalColumn != null then
+      lineTotalColumn.setCellValueFactory(ci =>
+        DoubleProperty(ci.getValue.product.price * ci.getValue.quantity).asObject()
+      )
+
+    // Pretty formatting + right alignment
+    priceColumn.setCellFactory(moneyCellFactory)
+    priceColumn.setStyle("-fx-alignment: CENTER-RIGHT;")
+    if lineTotalColumn != null then
+      lineTotalColumn.setCellFactory(moneyCellFactory)
+      lineTotalColumn.setStyle("-fx-alignment: CENTER-RIGHT;")
+
+    // Uncomment if you want inline qty editing with a spinner
+    // bindQtyEditor()
+
     refreshView()
-  // bindQtyEditor() // enable if you want editable qty cells
   end initialize
 
   private def refreshView(): Unit =
     cartTable.items = ObservableBuffer.from(MainApp.cart.all)
-    totalLabel.setText(f"${MainApp.cart.total}%.2f")
+    totalLabel.setText(f"RM ${MainApp.cart.total}%.2f")
   end refreshView
 
   @FXML def handleClear(): Unit =
@@ -82,7 +111,7 @@ class CartController:
     }
 
     // 2) profile completeness (shipping address + payment method)
-    val hasShippingAddr = UserDAO.getShippingAddress(username).exists(_.trim.nonEmpty)
+    val hasShippingAddr  = UserDAO.getShippingAddress(username).exists(_.trim.nonEmpty)
     val paymentMethodOpt = UserDAO.getPaymentMethod(username).filter(_.trim.nonEmpty)
     if !hasShippingAddr || paymentMethodOpt.isEmpty then
       val missing =
@@ -126,8 +155,8 @@ class CartController:
           customerUsername = username,
           items            = items,
           total            = totalBefore,
-          paymentMethod    = paymentMethodOpt,          // Some("...") from profile
-          shippingMethod   = Some("Delivery")           // or store the full address if you add a column
+          paymentMethod    = paymentMethodOpt, // Some("...") from profile
+          shippingMethod   = Some("Delivery")
         )
 
         // clear cart and refresh
