@@ -17,7 +17,7 @@
       <Pane nodeOrientation="RIGHT_TO_LEFT" prefHeight="25.0" prefWidth="530.0">
          <children>
 
-                    <SplitMenuButton fx:id="profileMenu" layoutX="-6.0" onAction="#handleProfile" text="Guest">
+                    <SplitMenuButton fx:id="profileMenu" contentDisplay="CENTER" layoutX="-6.0" onAction="#handleProfile" text="Guest" textAlignment="CENTER">
                   <items>
                       <MenuItem onAction="#handleProfile" text="Profile" />
                       <SeparatorMenuItem />
