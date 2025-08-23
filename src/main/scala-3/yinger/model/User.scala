@@ -7,5 +7,6 @@ object Role {
 }
 
 abstract class User(val username: String, val passwordHash: String, val role: Role) {
+  def goHome(): Unit
   override def toString: String = s"$username ($role)"
 }

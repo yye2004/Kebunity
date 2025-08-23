@@ -37,7 +37,7 @@ class LoginController:
         user.role match
           case Role.Customer => MainApp.showProductOverview()
           case Role.Farmer   => MainApp.showFarmerDashboard()
-
+        user.goHome()
       case _ =>
         messageLabel.setText("Invalid username or password.")
 
