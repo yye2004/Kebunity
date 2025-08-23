@@ -26,8 +26,6 @@
                         <Label fx:id="usernameLabel" style="-fx-font-weight: bold;"/>
                         <Label text="Role:"/>
                         <Label fx:id="roleLabel" style="-fx-font-weight: bold;"/>
-                        <Label text="Farm:"/>
-                        <Label fx:id="farmLabel" style="-fx-font-weight: bold;"/>
                     </children>
                 </HBox>
 

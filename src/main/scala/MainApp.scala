@@ -10,71 +10,51 @@ import scalafx.collections.ObservableBuffer
 import scalafx.scene.image.Image
 import javafx.scene.media.{Media, MediaPlayer}
 import yinger.model.{Farmer, Product, Role, Cart, OrderSummary, User}
-import yinger.util.{Database, Validation,ProductDAO, UserDAO}
-import yinger.view.ProductEditDialogController
-import yinger.view.ProductOverviewController
-import yinger.view.RootLayoutController
-import yinger.view.OrderConfirmationController
+import yinger.util.{Database, Validation, ProductDAO, UserDAO}
+import yinger.view.{ProductEditDialogController, ProductOverviewController, RootLayoutController, OrderConfirmationController}
 import scalafx.scene.control.{Alert}
 import scalafx.scene.control.Alert.AlertType
 
 object MainApp extends JFXApp3:
 
-  // Root BorderPane loaded from FXML (use Option like your example)
   var rootPane: Option[jfx.layout.BorderPane] = None
+  // NEW: keep a handle to the root controller so we can refresh the Login/Logout text
+  var rootCtrl: Option[RootLayoutController]   = None
 
-  // Observable list for table binding
   val productData = new ObservableBuffer[Product]()
-
-  // Store which role was chosen at Welcome screen
   var currentRole: Option[Role] = None
-
-  // MainApp.scala (top-level vals/vars)
   val cart = new Cart
-
-  // inside object MainApp:
   var currentUsername: Option[String] = None
 
+  // NEW: simple helper other controllers can call (e.g., after successful login)
+  def refreshAccountMenu(): Unit =
+    rootCtrl.foreach(_.refreshAccountMenu())
 
   def showWelcome(): Unit =
     val welcomeRes = getClass.getResource("/yinger.view/Welcome.fxml")
     val loader = new FXMLLoader(welcomeRes)
     loader.load()
-    val pane = Option(loader.getRoot[jfx.layout.AnchorPane])
     rootPane.get.center = loader.getRoot[jfx.Parent]
   end showWelcome
 
   private var bgmPlayer: MediaPlayer = _
-  private def startBgm(): Unit = {
-    // Find the resource on classpath (works from IDE and packaged JAR)
+  private def startBgm(): Unit =
     val url =
       Option(getClass.getResource("/assets/bgm.m4a"))
         .orElse(Option(getClass.getClassLoader.getResource("assets/bgm.m4a")))
         .orNull
-
-    if (url == null) {
-      System.err.println("BGM not found on classpath at /assets/bgm.m4a")
-      return
-    }
-
-
+    if url == null then
+      System.err.println("BGM not found on classpath at /assets/bgm.m4a"); return
     val media = new Media(url.toExternalForm)
-
     bgmPlayer = new MediaPlayer(media)
-    bgmPlayer.setCycleCount(MediaPlayer.INDEFINITE) // loop forever
+    bgmPlayer.setCycleCount(MediaPlayer.INDEFINITE)
     bgmPlayer.setMute(false)
-    bgmPlayer.setVolume(0.3) // set high first; you can lower later
+    bgmPlayer.setVolume(0.5)
     bgmPlayer.play()
 
-  }
-
-
-
   override def start(): Unit =
-    // Seed minimal data (1 farmer + some products)
     Database.setupDB()
 
-    // Seed a demo farmer & some products only if DB is empty
     if (UserDAO.all().isEmpty) {
       val demoFarmer = new Farmer("farmer1", "hash123", "Cameron Highland Farm")
       UserDAO.insert(demoFarmer)
@@ -93,41 +73,35 @@ object MainApp extends JFXApp3:
     val loader = new FXMLLoader(rootResource)
     loader.load()
     rootPane = Option(loader.getRoot[jfx.layout.BorderPane])
+    // NEW: capture controller
+    rootCtrl = Option(loader.getController[RootLayoutController])
 
     stage = new PrimaryStage():
       title = "Kebunity (SDG2)"
       icons += new Image(getClass.getResource("/assets/logo.png").toExternalForm)
-      scene = new sfx.Scene() {
-        root = rootPane.get
-      }
+      scene = new sfx.Scene() { root = rootPane.get }
       startBgm()
+
     stage.scene().getStylesheets.add(
       getClass.getResource("/yinger.view/kebunity.css").toExternalForm
     )
     showWelcome()
   end start
 
-
-
   def showProductOverview(): Unit =
-    if (currentRole.isEmpty) {
-      showLogin(); return
-    } // guard
+    if (currentRole.isEmpty) { showLogin(); return }
     val po = getClass.getResource("/yinger.view/ProductOverview.fxml")
-    val l = new FXMLLoader(po);
+    val l = new FXMLLoader(po)
     l.load()
-    val pane = Option(l.getRoot[jfx.layout.AnchorPane])
-    rootPane.get.center = pane.get
+    rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
   end showProductOverview
 
-  /** Open the Product Edit dialog in a modal stage and return okClicked */
-  def showProductEditDialog(product: Product): Option[Product] = {
+  def showProductEditDialog(product: Product): Option[Product] =
     val res    = getClass.getResource("/yinger.view/ProductEditDialog.fxml")
     val loader = new FXMLLoader(res)
     loader.load()
     val dlgRoot = Option(loader.getRoot[jfx.Parent])
     val ctrl    = loader.getController[ProductEditDialogController]
-
     val dlg = new scalafx.stage.Stage():
       initOwner(stage)
       initModality(scalafx.stage.Modality.ApplicationModal)
@@ -136,45 +110,36 @@ object MainApp extends JFXApp3:
       scene = new sfx.Scene():
         root = dlgRoot.get
         stylesheets += getClass.getResource("/yinger.view/kebunity.css").toExternalForm
-
     ctrl.dialogStage = dlg
     ctrl.product = product
     dlg.showAndWait()
     if ctrl.okClicked then Some(ctrl.product) else None
-  }
 
   def showCart(): Unit =
     val res = Option(getClass.getResource("/yinger.view/Cart.fxml"))
       .getOrElse(throw new IllegalStateException("Missing resource: /yinger.view/Cart.fxml"))
     val loader = new FXMLLoader(res)
     loader.load()
-    val pane = Option(loader.getRoot[jfx.layout.AnchorPane]).get
-    rootPane.get.center = pane
+    rootPane.get.center = loader.getRoot[jfx.layout.AnchorPane]
 
-  def showLogin(): Unit = {
+  def showLogin(): Unit =
     val res = getClass.getResource("/yinger.view/Login.fxml")
-    val l = new FXMLLoader(res);
+    val l = new FXMLLoader(res)
     l.load()
     rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
-  }
 
-  def showSignup(): Unit = {
+  def showSignup(): Unit =
     val res = getClass.getResource("/yinger.view/Signup.fxml")
-    val l = new FXMLLoader(res);
+    val l = new FXMLLoader(res)
     l.load()
     rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
-  }
 
-  def showFarmerDashboard(): Unit = {
-    if (currentRole.isEmpty) {
-      showLogin();
-      return
-    } // guard
+  def showFarmerDashboard(): Unit =
+    if (currentRole.isEmpty) { showLogin(); return }
     val res = getClass.getResource("/yinger.view/FarmerDashboard.fxml")
-    val l = new FXMLLoader(res);
+    val l = new FXMLLoader(res)
     l.load()
     rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
-  }
 
   def showOrderConfirmation(os: OrderSummary): Unit =
     try
@@ -183,8 +148,7 @@ object MainApp extends JFXApp3:
       val l = new FXMLLoader(res)
       l.load()
       val ctrl = l.getController[OrderConfirmationController]
-      if ctrl == null then
-        throw new IllegalStateException("Controller is null. Check fx:controller in FXML.")
+      if ctrl == null then throw new IllegalStateException("Controller is null. Check fx:controller in FXML.")
       ctrl.setOrderSummary(os)
       rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
     catch
@@ -209,27 +173,21 @@ object MainApp extends JFXApp3:
     l.load()
     rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
 
-  // in object MainApp
-  def showOrderHistory(): Unit = {
-    if (currentUsername.isEmpty) {
-      showLogin(); return
-    }
+  def showOrderHistory(): Unit =
+    if (currentUsername.isEmpty) { showLogin(); return }
     val res = getClass.getResource("/yinger.view/OrderHistory.fxml")
-    val l = new javafx.fxml.FXMLLoader(res)
+    val l = new FXMLLoader(res)
     l.load()
-    rootPane.get.center = l.getRoot[javafx.scene.layout.AnchorPane]
-  }
+    rootPane.get.center = l.getRoot[jfx.layout.AnchorPane]
 
-  override def stopApp(): Unit = {
-    if (bgmPlayer != null) {
+  override def stopApp(): Unit =
+    if bgmPlayer != null then
       bgmPlayer.stop()
       bgmPlayer.dispose()
       bgmPlayer = null
-    }
-  }
 
   def toggleMute(): Unit =
-    if (bgmPlayer != null) bgmPlayer.setMute(!bgmPlayer.isMute)
+    if bgmPlayer != null then bgmPlayer.setMute(!bgmPlayer.isMute)
 
   def isMuted: Boolean =
     bgmPlayer != null && bgmPlayer.isMute

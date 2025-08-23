@@ -2,33 +2,74 @@ package yinger.view
 
 import javafx.fxml.FXML
 import javafx.event.ActionEvent
-import yinger.MainApp
 import javafx.scene.control.MenuItem
+import yinger.MainApp
 
-@FXML
 class RootLayoutController:
 
-  @FXML def handleExit(action: ActionEvent): Unit =
+  @FXML private var muteItem: MenuItem        = _
+  @FXML private var loginLogoutItem: MenuItem = _
+
+  // ------- init -------
+  @FXML def initialize(): Unit =
+    updateMuteText()
+    refreshAccountMenu()
+
+  // Called by MainApp / LoginController after login/logout
+  def refreshAccountMenu(): Unit =
+    if loginLogoutItem != null then
+      loginLogoutItem.setText(if MainApp.currentUsername.isDefined then "Logout" else "Login")
+
+  private def requireLogin(): Boolean =
+    if MainApp.currentUsername.isEmpty then
+      MainApp.showLogin()
+      false
+    else true
+
+  private def updateMuteText(): Unit =
+    if muteItem != null then
+      muteItem.setText(if MainApp.isMuted then "Unmute" else "Mute")
+
+  // ------- File -------
+  @FXML def handleExit(a: ActionEvent): Unit =
     System.exit(0)
 
-  @FXML def handleHome(action: ActionEvent): Unit =
+  // ------- View (gated) -------
+  @FXML def handleShop(a: ActionEvent): Unit =
+    if !requireLogin() then return
     MainApp.showProductOverview()
 
-  @FXML def handleAbout(): Unit =
-    MainApp.showAbout()
+  @FXML def handleViewCart(a: ActionEvent): Unit =
+    if !requireLogin() then return
+    MainApp.showCart()
 
-  @FXML private var muteItem: MenuItem = _
+  @FXML def handleViewOrders(a: ActionEvent): Unit =
+    if !requireLogin() then return
+    MainApp.showOrderHistory()
 
-  @FXML def initialize(): Unit = {
-    // set correct label at startup
-    updateMuteText()
-  }
+  @FXML def handleViewProfile(a: ActionEvent): Unit =
+    if !requireLogin() then return
+    MainApp.showProfile()
 
-  @FXML def handleToggleMute(): Unit = {
+  // ------- Sounds -------
+  @FXML def handleToggleMute(): Unit =
     MainApp.toggleMute()
     updateMuteText()
-  }
 
-  private def updateMuteText(): Unit = {
-    if (muteItem != null) muteItem.setText(if (MainApp.isMuted) "Unmute" else "Mute")
-  }
+  // ------- Account (single toggle) -------
+  @FXML def handleAccountToggle(): Unit =
+    if MainApp.currentUsername.isDefined then
+      // Logout → go to login
+      MainApp.currentUsername = None
+      MainApp.currentRole     = None
+      MainApp.showLogin()
+    else
+      // Login
+      MainApp.showLogin()
+
+    // flip label
+    refreshAccountMenu()
+
+  // ------- Help -------
+  @FXML def handleAbout(): Unit =
+    MainApp.showAbout()

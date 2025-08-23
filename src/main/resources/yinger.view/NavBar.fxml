@@ -9,14 +9,14 @@
 
 <ToolBar prefWidth="880.0" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="yinger.view.NavBarController">
     <items>
-        
+
               <Button fx:id="shopBtn" onAction="#handleShop" text="Shop" />
         <Button fx:id="dashboardBtn" onAction="#handleDashboard" text="Dashboard" />
         <Button fx:id="cartBtn" onAction="#handleCart" text="Cart" />
         <Button fx:id="ordersBtn" onAction="#handleOrderHistory" text="Orders" />
       <Pane nodeOrientation="RIGHT_TO_LEFT" prefHeight="25.0" prefWidth="609.0">
          <children>
-      
+
                     <SplitMenuButton fx:id="profileMenu" alignment="CENTER_RIGHT" contentDisplay="RIGHT" layoutX="6.0" onAction="#handleProfile" text="Guest">
                   <items>
                       <MenuItem onAction="#handleProfile" text="Profile" />

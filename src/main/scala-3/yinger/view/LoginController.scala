@@ -27,6 +27,7 @@ class LoginController:
         // remember who is logged in (used by CartController → OrderDAO)
         MainApp.currentUsername = Some(u)
         MainApp.currentRole     = Some(user.role)
+        MainApp.refreshAccountMenu()
 
         user.role match
           case Role.Customer => MainApp.showProductOverview()

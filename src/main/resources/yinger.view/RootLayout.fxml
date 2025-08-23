@@ -3,48 +3,93 @@
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.input.KeyCodeCombination?>
+<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.StackPane?>
 
-<BorderPane xmlns="http://javafx.com/javafx/24.0.1"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="yinger.view.RootLayoutController">
+<BorderPane xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="yinger.view.RootLayoutController">
 
     <top>
         <MenuBar>
             <menus>
-                <Menu text="File">
+
+                <Menu text="_File">
                     <items>
-                        <MenuItem onAction="#handleExit" text="Exit" />
+                        <MenuItem onAction="#handleExit" text="_Exit">
+                     <accelerator>
+                        <KeyCodeCombination alt="UP" code="X" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+                     </accelerator></MenuItem>
                     </items>
-                </Menu>
-                <Menu text="View">
-                    <items>
-                        <MenuItem text="Home" onAction="#handleHome"/>
-                    </items>
+               <accelerator>
+                  <KeyCodeCombination alt="UP" code="F" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+               </accelerator>
                 </Menu>
 
-                <Menu text="Sounds">
+                <Menu text="_View">
                     <items>
-                        <!-- The text will be updated to 'Unmute' when currently muted -->
-                        <MenuItem fx:id="muteItem" text="Mute" onAction="#handleToggleMute"/>
+                        <MenuItem onAction="#handleShop" text="_Shop">
+                            <accelerator>
+                                <KeyCodeCombination alt="UP" code="S" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+                            </accelerator></MenuItem>
+                        <MenuItem onAction="#handleViewCart" text="_Cart">
+                     <accelerator>
+                        <KeyCodeCombination alt="UP" code="C" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+                     </accelerator></MenuItem>
+                        <MenuItem onAction="#handleViewOrders" text="_Orders">
+                     <accelerator>
+                        <KeyCodeCombination alt="UP" code="O" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+                     </accelerator></MenuItem>
+                        <MenuItem onAction="#handleViewProfile" text="_Profile">
+                     <accelerator>
+                        <KeyCodeCombination alt="UP" code="P" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+                     </accelerator></MenuItem>
                     </items>
+               <accelerator>
+                  <KeyCodeCombination alt="UP" code="V" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+               </accelerator>
                 </Menu>
 
-                <Menu text="Help">
+                <Menu text="_Sounds">
                     <items>
-                        <MenuItem text="About" onAction="#handleAbout"/>
+                        <MenuItem fx:id="muteItem" onAction="#handleToggleMute" text="Mute">
+                     <accelerator>
+                        <KeyCodeCombination alt="UP" code="F5" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+                     </accelerator></MenuItem>
                     </items>
+               <accelerator>
+                  <KeyCodeCombination alt="UP" code="S" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+               </accelerator>
+                </Menu>
+
+                <!-- The important one -->
+                <Menu text="_Account">
+                    <items>
+                        <!-- This text is set at runtime to Login/Logout -->
+                        <MenuItem fx:id="loginLogoutItem" onAction="#handleAccountToggle" text="_Login">
+                     <accelerator>
+                        <KeyCodeCombination alt="UP" code="L" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+                     </accelerator></MenuItem>
+                    </items>
+               <accelerator>
+                  <KeyCodeCombination alt="UP" code="A" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+               </accelerator>
+                </Menu>
+
+                <Menu text="_Help">
+                    <items>
+                        <MenuItem onAction="#handleAbout" text="_About" />
+                    </items>
+               <accelerator>
+                  <KeyCodeCombination alt="UP" code="H" control="DOWN" meta="UP" shift="UP" shortcut="UP" />
+               </accelerator>
                 </Menu>
 
             </menus>
         </MenuBar>
-
     </top>
 
-    <!-- The center content (ProductOverview) will be injected by MainApp.showProductOverview() -->
+    <!-- Your pages get swapped into center by MainApp.showXxx() -->
     <center>
-        <StackPane />
+        <AnchorPane />
     </center>
-
 </BorderPane>
