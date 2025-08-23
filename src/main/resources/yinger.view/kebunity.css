@@ -119,6 +119,7 @@
     -fx-background-color: rgba(20, 120, 82, 0.67);
     -fx-translate-y: -1;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0.2, 0, 2);
+    -fx-text-fill: white;
 }
 
 /* Pressed effect */

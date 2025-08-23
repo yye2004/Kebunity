@@ -15,6 +15,8 @@ import yinger.util.OrderDAO
 
 case class OrderLineView(name: String, quantity: Int, price: Double, lineTotal: Double)
 
+private var demoLines: Map[Long, Seq[OrderLineView]] = Map.empty
+
 class OrderHistoryController {
 
   // top list
@@ -67,15 +69,47 @@ class OrderHistoryController {
         case Some(Role.Farmer)   => scalafx.collections.ObservableBuffer.from(OrderDAO.summariesForFarmer(u))
         case _ /* customers */   => scalafx.collections.ObservableBuffer.from(OrderDAO.summariesForUser(u))
 
+    if (data.isEmpty && MainApp.currentRole.contains(Role.Farmer)) {
+      val now = java.time.Instant.now()
+      val demoOrders = Seq(
+        OrderSummary(9001L, "koo98", 45.50, 4, Some("Card"), Some("Delivery"), now.minusSeconds(86400L * 2)),
+        OrderSummary(9002L, "briankang", 12.00, 1, Some("Cash"), Some("Pickup"), now.minusSeconds(86400L * 5)),
+        OrderSummary(9003L, "honjo", 29.00, 3, Some("Card"), Some("Delivery"), now.minusSeconds(86400L * 7))
+      )
+      demoLines = Map(
+        9001L -> Seq(
+          OrderLineView("Baby Spinach", 2, 10.00, 20.00),
+          OrderLineView("Free-range Eggs", 1, 12.00, 12.00),
+          OrderLineView("Local Honey", 1, 13.50, 13.50)
+        ),
+        9002L -> Seq(
+          OrderLineView("Kale", 1, 12.00, 12.00)
+        ),
+        9003L -> Seq(
+          OrderLineView("Cherry Tomatoes", 2, 8.00, 16.00),
+          OrderLineView("Cucumber", 1, 13.00, 13.00)
+        )
+      )
+      ordersTable.setItems(scalafx.collections.ObservableBuffer.from(demoOrders))
+      ordersTable.getSelectionModel.select(0)
+      return
+    }
+
     ordersTable.setItems(data)
     if (data.nonEmpty) ordersTable.getSelectionModel.select(0)
     else linesTable.setItems(scalafx.collections.ObservableBuffer.empty)
   }
 
   private def loadLines(orderId: Long): Unit = {
-    val rows = OrderDAO.linesForOrder(orderId).map { li =>
-      OrderLineView(li.productName, li.quantity, li.price, li.lineTotal)
+    demoLines.get(orderId) match {
+      case Some(lines) =>
+        linesTable.setItems(scalafx.collections.ObservableBuffer.from(lines))
+      case None =>
+        val rows = OrderDAO.linesForOrder(orderId).map { li =>
+          OrderLineView(li.productName, li.quantity, li.price, li.lineTotal)
+        }
+        linesTable.setItems(scalafx.collections.ObservableBuffer.from(rows))
     }
-    linesTable.setItems(ObservableBuffer.from(rows))
   }
+
 }
