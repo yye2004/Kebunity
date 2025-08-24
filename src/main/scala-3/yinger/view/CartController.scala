@@ -15,14 +15,15 @@ import javafx.util.Callback
 
 class CartController:
 
+  // === UI bindings (from FXML) ===
   @FXML private var cartTable:       TableView[CartItem[Product]]                        = _
   @FXML private var nameColumn:      TableColumn[CartItem[Product], String]              = _
   @FXML private var qtyColumn:       TableColumn[CartItem[Product], java.lang.Integer]   = _
   @FXML private var priceColumn:     TableColumn[CartItem[Product], java.lang.Double]    = _
   @FXML private var lineTotalColumn: TableColumn[CartItem[Product], java.lang.Double]    = _
-  @FXML private var totalLabel:      Label                                      = _
+  @FXML private var totalLabel:      Label                                               = _
 
-  /** Reusable money cell factory (RM 12.34). */
+  // === Utility: format currency values in cells (RM 12.34) ===
   private val moneyCellFactory: Callback[TableColumn[CartItem[Product], java.lang.Double], TableCell[CartItem[Product], java.lang.Double]] =
     new Callback[TableColumn[CartItem[Product], java.lang.Double], TableCell[CartItem[Product], java.lang.Double]] {
       override def call(col: TableColumn[CartItem[Product], java.lang.Double]): TableCell[CartItem[Product], java.lang.Double] =
@@ -33,6 +34,7 @@ class CartController:
         }
     }
 
+  // === Optional: make quantity column editable with a Spinner ===
   private def bindQtyEditor(): Unit =
     qtyColumn.setCellFactory(_ => new TableCell[CartItem[Product], java.lang.Integer] {
       private val spinner = new javafx.scene.control.Spinner[Int](1, 999, 1)
@@ -50,35 +52,39 @@ class CartController:
           setGraphic(spinner)
     })
 
+  // === Called after FXML is loaded ===
   def initialize(): Unit =
+    // bind model -> table columns
     nameColumn.setCellValueFactory (ci => StringProperty(ci.getValue.product.name).delegate)
     qtyColumn.setCellValueFactory  (ci => IntegerProperty(ci.getValue.quantity).asObject())
     priceColumn.setCellValueFactory(ci => DoubleProperty(ci.getValue.product.price).asObject())
 
-    // NEW: line total = price * quantity (only if column exists in FXML)
+    // line total column (if present in FXML)
     if lineTotalColumn != null then
       lineTotalColumn.setCellValueFactory(ci =>
         DoubleProperty(ci.getValue.product.price * ci.getValue.quantity).asObject()
       )
 
-    // Pretty formatting + right alignment
+    // apply currency formatting
     priceColumn.setCellFactory(moneyCellFactory)
     priceColumn.setStyle("-fx-alignment: CENTER-RIGHT;")
     if lineTotalColumn != null then
       lineTotalColumn.setCellFactory(moneyCellFactory)
       lineTotalColumn.setStyle("-fx-alignment: CENTER-RIGHT;")
 
-    // Uncomment if you want inline qty editing with a spinner
+    // uncomment for inline quantity editing
     // bindQtyEditor()
 
     refreshView()
   end initialize
 
+  // === Refresh table + total label from current cart state ===
   private def refreshView(): Unit =
     cartTable.items = ObservableBuffer.from(MainApp.cart.all)
     totalLabel.setText(f"RM ${MainApp.cart.total}%.2f")
   end refreshView
 
+  // === Clear the cart ===
   @FXML def handleClear(): Unit =
     MainApp.cart.all.map(_.product.id).foreach(MainApp.cart.remove)
     refreshView()
@@ -89,8 +95,9 @@ class CartController:
     }.showAndWait()
   end handleClear
 
+  // === Checkout flow ===
   @FXML def handleCheckout(): Unit =
-    // 0) empty cart
+    // 0) check empty cart
     if MainApp.cart.all.isEmpty then
       new Alert(Alert.AlertType.Warning){
         title = "Empty Cart"
@@ -110,7 +117,7 @@ class CartController:
       return
     }
 
-    // 2) profile completeness (shipping address + payment method)
+    // 2) ensure profile has shipping + payment
     val hasShippingAddr  = UserDAO.getShippingAddress(username).exists(_.trim.nonEmpty)
     val paymentMethodOpt = UserDAO.getPaymentMethod(username).filter(_.trim.nonEmpty)
     if !hasShippingAddr || paymentMethodOpt.isEmpty then
@@ -126,7 +133,7 @@ class CartController:
       MainApp.showProfile()
       return
 
-    // 3) confirm
+    // 3) confirm checkout
     val confirm = new Alert(Alert.AlertType.Confirmation){
       title = "Confirm Checkout"
       headerText = "Proceed to checkout?"
@@ -135,12 +142,12 @@ class CartController:
 
     confirm match
       case Some(ButtonType.OK) =>
-        // capture items & totals BEFORE mutations
+        // capture items + totals before mutating
         val items       = MainApp.cart.all
         val totalBefore = items.map(ci => ci.product.price * ci.quantity).sum
         val countBefore = items.map(_.quantity).sum
 
-        // reduce stock and refresh product list backing data
+        // reduce stock in DB + in-memory product list
         items.foreach { ci =>
           val id       = ci.product.id
           val newStock = math.max(0, ci.product.stock - ci.quantity)
@@ -150,20 +157,20 @@ class CartController:
             MainApp.productData.update(tIdx, MainApp.productData(tIdx).copy(stock = newStock))
         }
 
-        // persist order with saved payment/shipping
+        // persist order
         val orderId = OrderDAO.createOrder(
           customerUsername = username,
           items            = items,
           total            = totalBefore,
-          paymentMethod    = paymentMethodOpt, // Some("...") from profile
+          paymentMethod    = paymentMethodOpt,
           shippingMethod   = Some("Delivery")
         )
 
-        // clear cart and refresh
+        // clear cart + refresh view
         items.map(_.product.id).foreach(MainApp.cart.remove)
         refreshView()
 
-        // show confirmation page
+        // navigate to order confirmation screen
         val summary = OrderSummary(
           id               = orderId,
           customerUsername = username,
@@ -178,6 +185,7 @@ class CartController:
       case _ => () // cancelled
   end handleCheckout
 
+  // === Back button → return to product overview ===
   @FXML def handleBack(): Unit =
     MainApp.showProductOverview()
 

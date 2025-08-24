@@ -33,29 +33,39 @@ class ProductOverviewController:
   @FXML private var viewCartButton:  Button = _
 
   def initialize(): Unit =
+    // if no login, go login page
     if (yinger.MainApp.currentRole.isEmpty) {
       yinger.MainApp.showLogin();
       return
     }
+
+    // bind table to product data
     productTable.items = MainApp.productData
 
+    // set column mapping
     nameColumn.setCellValueFactory (cell => cell.getValue.nameProp)
     priceColumn.setCellValueFactory(cell => cell.getValue.priceProp.asObject())
     stockColumn.setCellValueFactory(cell => cell.getValue.stockProp.asObject())
 
+    // show empty details
     showDetails(None)
+
+    // update detail when row selected
     productTable.getSelectionModel.selectedItemProperty.addListener((_, _, selected) =>
       showDetails(Option(selected))
     )
 
+    // apply role ui rules
     applyRoleUI()
   end initialize
 
   private def applyRoleUI(): Unit =
+    // link visible with managed
     List(newButton, editButton, deleteButton, addToCartButton).foreach { b =>
       if b != null then b.managedProperty().bind(b.visibleProperty())
     }
 
+    // toggle buttons based on role
     MainApp.currentRole match
       case Some(Role.Customer) =>
         Option(newButton).foreach(_.setVisible(false))
@@ -79,9 +89,8 @@ class ProductOverviewController:
         Option(viewCartButton).foreach(_.setVisible(true))
   end applyRoleUI
 
-  // ProductOverviewController.scala
-
   private def unbindAllLabels(): Unit =
+    // release previous bindings
     if idLabel != null then idLabel.text.unbind()
     if nameLabel != null then nameLabel.text.unbind()
     if descLabel != null then descLabel.text.unbind()
@@ -90,11 +99,12 @@ class ProductOverviewController:
     if farmerLabel != null then farmerLabel.text.unbind()
 
   private def showDetails(p: Option[Product]): Unit =
-    // always unbind first to avoid "bound value cannot be set"
+    // unbind first to avoid conflict
     unbindAllLabels()
 
     p match
       case Some(prod) =>
+        // bind labels with product
         idLabel.text <== prod.idProp
         nameLabel.text <== prod.nameProp
         descLabel.text <== prod.descProp
@@ -102,30 +112,33 @@ class ProductOverviewController:
         stockLabel.text <== prod.stockProp.asString()
         farmerLabel.text <== prod.farmerNameProp
       case None =>
-        idLabel.setText("");
-        nameLabel.setText("");
+        // clear if none
+        idLabel.setText("")
+        nameLabel.setText("")
         descLabel.setText("")
-        priceLabel.setText("");
-        stockLabel.setText("");
+        priceLabel.setText("")
+        stockLabel.setText("")
         farmerLabel.setText("")
 
-
-  // Customer: add selected product (qty 1) to cart
+  // customer add product to cart
   @FXML def handleAddToCart(a: ActionEvent): Unit =
     val p = productTable.getSelectionModel.getSelectedItem
     if p == null then
+      // no selection warning
       new Alert(AlertType.Warning){
         title = "No Selection"
         headerText = "No product selected."
         contentText = "Please select a product in the table."
       }.showAndWait()
     else if p.stock <= 0 then
+      // out of stock warning
       new Alert(AlertType.Warning){
         title = "Out of Stock"
         headerText = "Cannot add to cart"
         contentText = s"${p.name} is out of stock."
       }.showAndWait()
     else
+      // add to cart and notify
       MainApp.cart.add(p, 1)
       new Alert(AlertType.Information){
         title = "Cart"
@@ -133,55 +146,65 @@ class ProductOverviewController:
         contentText = s"${p.name} (qty 1)"
       }.showAndWait()
 
-  // New product
+  // create new product
   @FXML def handleNew(a: ActionEvent): Unit =
     val farmer = UserDAO.all().collectFirst { case f: Farmer => f }
       .getOrElse {
-        val f = new Farmer("farmer1", "hash123", "Cameron Highland Farm"); UserDAO.insert(f); f
+        // create default farmer if none
+        val f = new Farmer("farmer1", "hash123", "Cameron Highland Farm")
+        UserDAO.insert(f)
+        f
       }
+
+    // create draft product
     val draft = Product("NEW-ID", "New Product", "", 1.0, 0, farmer)
+
+    // open edit dialog
     MainApp.showProductEditDialog(draft).foreach { p =>
       ProductDAO.upsert(p)
       MainApp.productData += p
     }
 
-  // Edit product
+  // edit product
   @FXML def handleEdit(a: ActionEvent): Unit =
     val p = productTable.getSelectionModel.getSelectedItem
     if p == null then
+      // no selection warning
       new Alert(AlertType.Warning){
         title = "No Selection"
         headerText = "No product selected."
         contentText = "Please select a product in the table."
       }.showAndWait()
     else
+      // clone product and open edit
       val edited = p.copy()
       MainApp.showProductEditDialog(edited).foreach { updated =>
-        // persist
+        // save update
         ProductDAO.upsert(updated)
         // refresh table
         val i = MainApp.productData.indexWhere(_.id == updated.id)
         if i >= 0 then MainApp.productData.update(i, updated)
-        // keep cart items pointing to latest instances
+        // sync cart with latest products
         MainApp.cart.syncWith(ProductDAO.all())
       }
 
-
-  // Farmer: delete selected product and remove from cart
+  // farmer delete product
   @FXML def handleDelete(a: ActionEvent): Unit =
     val idx = productTable.getSelectionModel.getSelectedIndex
     val p = productTable.getSelectionModel.getSelectedItem
     if idx < 0 || p == null then
+      // no selection warning
       new Alert(AlertType.Warning) {
         title = "No Selection"
         headerText = "No product selected."
         contentText = "Please select a product in the table."
       }.showAndWait()
     else
+      // delete product and remove from cart
       ProductDAO.delete(p.id)
       MainApp.productData.remove(idx)
       MainApp.cart.remove(p.id)
 
-
+  // customer view cart
   @FXML def handleViewCart(a: ActionEvent): Unit =
     MainApp.showCart()

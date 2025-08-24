@@ -19,29 +19,31 @@ class FarmerDashboardController:
   @FXML private var stockCol: TableColumn[Product, java.lang.Integer] = _
   @FXML private var farmerNameLabel: Label                             = _
 
-  // NEW: charts
+  // charts for sales and product share
   @FXML private var salesChart: LineChart[String, Number] = _
   @FXML private var topPie:     PieChart                  = _
 
   def initialize(): Unit =
+    // get farmer info (just first one found in dao)
     val me: Option[Farmer] = UserDAO.all().collectFirst { case f: Farmer => f }
     farmerNameLabel.setText(me.map(_.farmName).getOrElse("Unknown Farm"))
 
-    // show only this farmer's products
+    // filter product by this farmer only
     val mine = ProductDAO.all().filter(p => me.exists(mf => p.farmer.username == mf.username))
     import scalafx.collections.ObservableBuffer
     myProductsTable.items = ObservableBuffer.from(mine)
 
+    // bind table column to product properties
     nameCol.setCellValueFactory (c => c.getValue.nameProp)
     priceCol.setCellValueFactory(c => c.getValue.priceProp.asObject())
     stockCol.setCellValueFactory(c => c.getValue.stockProp.asObject())
 
-    // populate charts with dummy data
+    // fill chart with dummy data
     populateCharts()
   end initialize
 
   private def populateCharts(): Unit =
-    // -------- Line: last 6 months (dummy) --------
+    // line chart: show revenue last 6 months (dummy values)
     if salesChart != null then
       val s = new XYChart.Series[String, Number]()
       s.setName("Revenue (RM)")
@@ -58,7 +60,7 @@ class FarmerDashboardController:
       salesChart.getData.add(s)
       salesChart.setLegendVisible(false)
 
-    // -------- Pie: top products share (dummy) --------
+    // pie chart: show top products share (dummy values)
     if topPie != null then
       val pieData = FXCollections.observableArrayList[PieChart.Data](
         new PieChart.Data("Organic Carrot", JDouble.valueOf(45.0)),
@@ -71,8 +73,11 @@ class FarmerDashboardController:
   end populateCharts
 
   @FXML def handleEdit(): Unit =
+    // get selected product from table
     val selected = myProductsTable.getSelectionModel.getSelectedItem
     if selected == null then return
+
+    // open edit dialog, update dao and table if confirm
     MainApp.showProductEditDialog(selected).foreach { edited =>
       ProductDAO.upsert(edited)
       val idx = myProductsTable.getItems.indexOf(selected)
@@ -80,23 +85,28 @@ class FarmerDashboardController:
     }
 
   @FXML def handleNew(): Unit =
+    // get current farmer, if not exist then create one dummy farmer
     val me: Option[Farmer] = UserDAO.all().collectFirst { case f: Farmer => f }
     val farmer = me.getOrElse {
       val f = new Farmer("farmer1", "hash123", ""); UserDAO.insert(f); f
     }
+
+    // create new draft product
     val draft = Product("NEW-ID", "New Product", "", 1.0, 0, farmer)
+
+    // open edit dialog, save product if confirm
     MainApp.showProductEditDialog(draft).foreach { edited =>
       ProductDAO.upsert(edited)
       myProductsTable.getItems.add(edited)
-      // (optional) you could refresh charts here if you want to reflect changes
+      // could refresh chart here if want to update view
     }
 
-
-
   @FXML def handleDelete(): Unit =
+    // get selected product
     val p = myProductsTable.getSelectionModel.getSelectedItem
     if p == null then return
 
+    // confirm dialog before delete
     val ok = new Alert(Alert.AlertType.Confirmation){
       title = "Delete product"
       headerText = s"Delete '${p.name}'?"
@@ -105,17 +115,17 @@ class FarmerDashboardController:
 
     if ok.orNull != ButtonType.OK then return
 
-    // Remove from UI immediately
+    // remove from table ui immediately
     myProductsTable.getItems.remove(p)
 
-    // Also remove from global list so other screens update
+    // remove from global product list
     val i = yinger.MainApp.productData.indexWhere(_.id == p.id)
     if i >= 0 then yinger.MainApp.productData.remove(i)
 
-    // And make sure it’s not in the cart anymore
+    // also remove from cart
     yinger.MainApp.cart.remove(p.id)
 
-    // Try DB delete, but don’t crash UI if it fails (e.g., FK constraint)
+    // try delete from dao, if fail show alert
     try
       yinger.util.ProductDAO.delete(p.id)
     catch

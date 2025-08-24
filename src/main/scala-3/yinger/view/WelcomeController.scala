@@ -9,12 +9,13 @@ import javafx.application.Platform
 
 class WelcomeController:
 
-  @FXML private var root: StackPane   = _
+  @FXML private var root: StackPane    = _
   @FXML private var bgVideo: MediaView = _
 
-  /** Keep a reference so we can stop/dispose on navigation */
+  // player ref
   private var player: MediaPlayer = _
 
+  // init
   @FXML
   def initialize(): Unit =
     Platform.runLater(() => {
@@ -29,33 +30,39 @@ class WelcomeController:
         bgVideo.setPreserveRatio(false)
         bgVideo.setMouseTransparent(true)
 
+        // bind size
         if root != null then
           bgVideo.fitWidthProperty.bind(root.widthProperty)
           bgVideo.fitHeightProperty.bind(root.heightProperty)
     })
-    
-  @FXML  
+
+  // stop video
+  @FXML
   private def stopVideo(): Unit =
     if player != null then
       try player.stop() finally player.dispose()
 
+  // go customer
   @FXML
   def handleCustomer(): Unit =
     stopVideo()
     MainApp.currentRole = Some(Role.Customer)
     MainApp.showProductOverview()
 
+  // go farmer
   @FXML
   def handleFarmer(): Unit =
     stopVideo()
     MainApp.currentRole = Some(Role.Farmer)
     MainApp.showProductOverview()
 
+  // go login
   @FXML
   def handleLogin(): Unit =
     stopVideo()
     MainApp.showLogin()
 
+  // go signup
   @FXML
   def handleSignup(): Unit =
     stopVideo()

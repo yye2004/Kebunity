@@ -8,36 +8,37 @@ import yinger.MainApp
 import yinger.model.{Farmer, Role}
 import yinger.util.UserDAO
 import javafx.collections.FXCollections
+
 class ProfileController:
 
-  // header labels
+  // header label
   @FXML private var usernameLabel: Label = _
   @FXML private var roleLabel: Label     = _
   @FXML private var farmLabel: Label     = _
 
-  // left nav toggles
+  // left nav toggle
   @FXML private var tabAccount:  ToggleButton = _
   @FXML private var tabShipping: ToggleButton = _
   @FXML private var tabPayment:  ToggleButton = _
 
-  // panes
+  // pane
   @FXML private var accountPane:  javafx.scene.layout.VBox = _
   @FXML private var shippingPane: javafx.scene.layout.VBox = _
   @FXML private var paymentPane:  javafx.scene.layout.VBox = _
 
-  // account fields
+  // account field
   @FXML private var newPasswordField:     PasswordField = _
   @FXML private var confirmPasswordField: PasswordField = _
 
-  // shipping fields
+  // shipping field
   @FXML private var shippingTextArea: TextArea = _
 
-  // payment fields
+  // payment field
   @FXML private var paymentChoice:   ChoiceBox[String] = _
   @FXML private var paymentNoteField: TextField        = _
 
   @FXML def initialize(): Unit =
-    // show who
+    // show user info
     MainApp.currentUsername match
       case Some(u) =>
         usernameLabel.setText(u)
@@ -48,35 +49,35 @@ class ProfileController:
       case None =>
         usernameLabel.setText("Guest"); roleLabel.setText("-"); farmLabel.setText("-")
 
-    // payment options
+    // set payment option
     paymentChoice.setItems(FXCollections.observableArrayList(
       "Cash on Delivery", "Bank Transfer", "Credit/Debit Card", "E-Wallet"
     ))
 
-    // preload saved data (if any)
+    // preload data
     MainApp.currentUsername.foreach { u =>
       UserDAO.getShippingAddress(u).foreach(shippingTextArea.setText)
       UserDAO.getPaymentMethod(u).foreach { m =>
-        // select if exists, else leave blank (you can add more logic for note)
+        // select if exist else clear
         val idx = paymentChoice.getItems.indexOf(m)
         if idx >= 0 then paymentChoice.getSelectionModel.select(idx)
         else paymentChoice.getSelectionModel.clearSelection()
       }
     }
     if (tabAccount != null) tabAccount.setSelected(true)
-    showAccount() // default
+    showAccount() // default tab
 
   private def showOnly(account: Boolean, shipping: Boolean, payment: Boolean): Unit =
     accountPane.setVisible(account); accountPane.setManaged(account)
     shippingPane.setVisible(shipping); shippingPane.setManaged(shipping)
     paymentPane.setVisible(payment);   paymentPane.setManaged(payment)
 
-  // left nav handlers
+  // nav handler
   @FXML def showAccount(): Unit  = showOnly(account = true,  shipping = false, payment = false)
   @FXML def showShipping(): Unit = showOnly(account = false, shipping = true,  payment = false)
   @FXML def showPayment(): Unit  = showOnly(account = false, shipping = false, payment = true)
 
-  // save actions
+  // save password
   @FXML def handleSavePassword(): Unit =
     val uOpt = MainApp.currentUsername
     if uOpt.isEmpty then
@@ -94,6 +95,7 @@ class ProfileController:
     newPasswordField.clear(); confirmPasswordField.clear()
     new Alert(AlertType.Information){ title = "Saved"; headerText = "Password updated."; }.showAndWait()
 
+  // save shipping
   @FXML def handleSaveShipping(): Unit =
     val uOpt = MainApp.currentUsername
     if uOpt.isEmpty then
@@ -106,6 +108,7 @@ class ProfileController:
     UserDAO.setShippingAddress(uOpt.get, addr)
     new Alert(AlertType.Information){ title = "Saved"; headerText = "Shipping address saved."; }.showAndWait()
 
+  // save payment
   @FXML def handleSavePayment(): Unit =
     val uOpt = MainApp.currentUsername
     if uOpt.isEmpty then
@@ -115,6 +118,6 @@ class ProfileController:
     if method.isEmpty then
       new Alert(AlertType.Warning){ title = "Missing"; headerText = "Select a payment method."; }.showAndWait()
       return
-    // You could combine note with method if you want to store it; for demo we store only method
+    // only store method for demo
     UserDAO.setPaymentMethod(uOpt.get, method)
     new Alert(AlertType.Information){ title = "Saved"; headerText = "Payment method saved."; }.showAndWait()

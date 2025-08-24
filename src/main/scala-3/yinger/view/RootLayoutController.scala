@@ -10,31 +10,33 @@ class RootLayoutController:
   @FXML private var muteItem: MenuItem        = _
   @FXML private var loginLogoutItem: MenuItem = _
 
-  // ------- init -------
+  // init
   @FXML def initialize(): Unit =
     updateMuteText()
     refreshAccountMenu()
 
-  // Called by MainApp / LoginController after login/logout
+  // update login/logout menu text
   def refreshAccountMenu(): Unit =
     if loginLogoutItem != null then
       loginLogoutItem.setText(if MainApp.currentUsername.isDefined then "Logout" else "Login")
 
+  // check login requirement
   private def requireLogin(): Boolean =
     if MainApp.currentUsername.isEmpty then
       MainApp.showLogin()
       false
     else true
 
+  // update mute text
   private def updateMuteText(): Unit =
     if muteItem != null then
       muteItem.setText(if MainApp.isMuted then "Unmute" else "Mute")
 
-  // ------- File -------
+  // file
   @FXML def handleExit(a: ActionEvent): Unit =
     System.exit(0)
 
-  // ------- View (gated) -------
+  // view gated
   @FXML def handleShop(a: ActionEvent): Unit =
     if !requireLogin() then return
     MainApp.showProductOverview()
@@ -51,25 +53,25 @@ class RootLayoutController:
     if !requireLogin() then return
     MainApp.showProfile()
 
-  // ------- Sounds -------
+  // sounds
   @FXML def handleToggleMute(): Unit =
     MainApp.toggleMute()
     updateMuteText()
 
-  // ------- Account (single toggle) -------
+  // account toggle
   @FXML def handleAccountToggle(): Unit =
     if MainApp.currentUsername.isDefined then
-      // Logout → go to login
+      // logout then go to login
       MainApp.currentUsername = None
       MainApp.currentRole     = None
       MainApp.showLogin()
     else
-      // Login
+      // login
       MainApp.showLogin()
 
     // flip label
     refreshAccountMenu()
 
-  // ------- Help -------
+  // help
   @FXML def handleAbout(): Unit =
     MainApp.showAbout()

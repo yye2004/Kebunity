@@ -11,17 +11,19 @@ import yinger.util.UserDAO
 
 class SignupController:
 
-  @FXML private var usernameField: TextField    = _
-  @FXML private var passwordField: PasswordField= _
+  @FXML private var usernameField: TextField     = _
+  @FXML private var passwordField: PasswordField = _
   @FXML private var roleChoice: ChoiceBox[String]= _
-  @FXML private var farmNameField: TextField    = _
-  @FXML private var messageLabel: Label         = _
+  @FXML private var farmNameField: TextField     = _
+  @FXML private var messageLabel: Label          = _
 
+  // init
   @FXML def initialize(): Unit =
-    // choices: Customer or Farmer
+    // set choices
     roleChoice.setItems(ObservableBuffer("Customer", "Farmer"))
     roleChoice.getSelectionModel.selectFirst()
-    // show/hide farm name based on role
+
+    // toggle farm name field
     roleChoice.getSelectionModel.selectedItemProperty.addListener((_,_,role) =>
       val show = role == "Farmer"
       if farmNameField != null then
@@ -29,33 +31,38 @@ class SignupController:
         farmNameField.setVisible(show)
     )
 
+  // signup handler
   @FXML def handleSignup(): Unit =
     val u    = Option(usernameField.getText).getOrElse("").trim
     val p    = Option(passwordField.getText).getOrElse("")
     val role = Option(roleChoice.getSelectionModel.getSelectedItem).getOrElse("Customer")
     val farm = Option(farmNameField).map(_.getText).getOrElse("").trim
 
+    // check empty
     if u.isEmpty || p.isEmpty then
       messageLabel.setText("Username and password required.")
       return
 
+    // check duplicate
     if UserDAO.find(u).nonEmpty then
       messageLabel.setText("Username already taken.")
       return
 
+    // create user
     val user =
       if role == "Farmer" then new Farmer(u, p, farm)
       else new Customer(u, p)
 
-    // persist in DB
+    // insert into db
     UserDAO.insert(user)
 
-    // auto-login and route
+    // auto login and route
     MainApp.currentUsername = Some(u)
     MainApp.currentRole     = Some(user.role)
     user.role match
       case Role.Customer => MainApp.showProductOverview()
       case Role.Farmer   => MainApp.showFarmerDashboard()
 
+  // back to login
   @FXML def handleBackToLogin(): Unit =
     MainApp.showLogin()

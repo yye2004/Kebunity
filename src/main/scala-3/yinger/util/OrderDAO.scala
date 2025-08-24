@@ -5,14 +5,14 @@ import java.time.Instant
 import java.sql.Timestamp
 import yinger.model.{CartItem, OrderSummary, Product}
 
-/** A single line in an order (joined with product name). */
+// order line, hold product name + qty + price
 case class OrderLine(productName: String, quantity: Int, price: Double) {
   def lineTotal: Double = price * quantity
 }
 
 object OrderDAO extends Database:
 
-  /** Save order + items. Returns new order id. */
+  // save order + items, return new order id
   def createOrder(
                    customerUsername: String,
                    items: List[CartItem[Product]],
@@ -23,6 +23,7 @@ object OrderDAO extends Database:
     DB.localTx { implicit s =>
       val nowTs: Timestamp = Timestamp.from(Instant.now())
 
+      // insert order row
       val id: Long =
         sql"""
           INSERT INTO orders
@@ -31,6 +32,7 @@ object OrderDAO extends Database:
             (${customerUsername}, ${nowTs}, ${total}, ${paymentMethod}, ${shippingMethod})
         """.updateAndReturnGeneratedKey.apply()
 
+      // insert order items
       items.foreach { ci =>
         sql"""
           INSERT INTO order_items (order_id, product_id, quantity, price_each)
@@ -40,7 +42,7 @@ object OrderDAO extends Database:
       id
     }
 
-  /** Summarized orders for a customer (for Order History list). */
+  // get short summary for customer orders (history list)
   def summariesForUser(username: String): Seq[OrderSummary] =
     DB.readOnly { implicit s =>
       sql"""
@@ -72,7 +74,7 @@ object OrderDAO extends Database:
       }.list.apply()
     }
 
-  /** Line items for a single order (for the details view). */
+  // get detail line items for one order
   def linesForOrder(orderId: Long): Seq[OrderLine] =
     DB.readOnly { implicit s =>
       sql"""
@@ -92,7 +94,7 @@ object OrderDAO extends Database:
       }.list.apply()
     }
 
-  // --- NEW: summaries for a farmer's sales ---
+  // get order summaries for farmer sales
   def summariesForFarmer(farmerUsername: String): Seq[OrderSummary] =
     DB.readOnly { implicit s =>
       sql"""
@@ -125,10 +127,10 @@ object OrderDAO extends Database:
       }.list.apply()
     }
 
-  // --- NEW: seed at least `minRows` orders involving this farmer's products ---
+  // seed demo orders if too few for farmer product
   def seedDemoOrdersForFarmer(farmerUsername: String, minRows: Int = 20): Unit =
     DB.localTx { implicit s =>
-      // Count distinct orders that contain this farmer's products
+      // count current order count for farmer
       val existing =
         sql"""
         SELECT COUNT(DISTINCT o.id) AS c
@@ -140,7 +142,7 @@ object OrderDAO extends Database:
 
       if (existing >= minRows) return
 
-      // Ensure a few demo customers exist
+      // ensure demo customers exist
       val customers = List("amy", "bob", "cara", "dan", "eva", "fin")
       customers.foreach { u =>
         val exists = sql"SELECT 1 FROM users WHERE username = ${u}".map(_.int(1)).single.apply().isDefined
@@ -151,7 +153,7 @@ object OrderDAO extends Database:
           """.update.apply()
       }
 
-      // Fetch this farmer's products (id, price)
+      // fetch farmer product (id + price)
       val prods =
         sql"""
         SELECT id, price FROM products WHERE farmer_username = ${farmerUsername}
